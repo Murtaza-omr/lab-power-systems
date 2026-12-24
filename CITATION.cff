@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 14 — Power Systems & Electrical Machines Lab"
+abstract: "Interactive bilingual university lab (MURTAZA ENGINEERING & TECHNOLOGY LABS): balanced three-phase load with capacitor power-factor correction, transformer voltage regulation and efficiency, Kloss-model induction motor, simplified series R-X transmission line, busbar short-circuit with breaker margin, and CSV operating-point import. All values computed live with documented model limits."
+type: software
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-25"
+url: "https://murtaza-omr.github.io/lab-power-systems/"
+repository-code: "https://github.com/Murtaza-omr/lab-power-systems"
+license: MIT
+keywords:
+  - power systems
+  - electrical machines
+  - three-phase
+  - power factor correction
+  - transformer
+  - induction motor
+  - transmission line
+  - short circuit

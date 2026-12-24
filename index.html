@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 14 — مختبر أنظمة القدرة والآلات الكهربائية | Power Systems &amp; Electrical Machines Lab</title>
+<meta name="description" content="مختبر جامعي تفاعلي: حمل ثلاثي الطور وتصحيح معامل القدرة، محوّل، محرك حثي بنموذج كلوس، خط نقل، تيار قصر، واستيراد CSV — محسوب لحظياً بحدود نموذج موثقة. Interactive university lab: three-phase load and power-factor correction, transformer, Kloss induction motor, transmission line, short-circuit and CSV import — computed live with documented model limits.">
+<meta name="author" content="Developer Mortada">
+<meta property="og:title" content="LAB 14 — Power Systems &amp; Electrical Machines Lab">
+<meta property="og:description" content="MURTAZA ENGINEERING &amp; TECHNOLOGY LABS — Developer: MURTAZA">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://murtaza-omr.github.io/lab-power-systems/">
+<style>
+:root{--bg:#050b18;--bg2:#0a1428;--card:#0d1a33;--card2:#101f3d;--ink:#eaf4ff;--mut:#9db8d8;--em:#34ffb2;--ice:#38e1ff;--vio:#8a7dff;--pink:#ff5ea8;--warn:#ffd166;--bad:#ff6b6b;--line:rgba(56,225,255,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(138,125,255,.22),transparent 60%),radial-gradient(1000px 500px at 10% 0%,rgba(52,255,178,.14),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+a{color:var(--ice)}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 90px}
+header.hero{padding:34px 0 10px;text-align:center}
+.kicker{letter-spacing:.22em;font-weight:800;color:var(--em);font-size:.82rem}
+h1{font-size:clamp(1.7rem,5vw,3rem);margin:.25em 0 .15em;line-height:1.25}
+.sub{color:var(--mut);max-width:860px;margin:0 auto}
+.dev{font-weight:800;color:var(--ice)}
+nav.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}
+.btn,button.act{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(56,225,255,.08);color:var(--ink);text-decoration:none;font-weight:700;cursor:pointer;font-size:.95rem}
+.btn:hover,button.act:hover{background:rgba(56,225,255,.18)}
+button.act.primary{background:linear-gradient(90deg,rgba(52,255,178,.25),rgba(56,225,255,.25))}
+.langbar{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.langbar button{min-width:88px}
+.langbar button[aria-pressed="true"]{background:rgba(52,255,178,.28);border-color:var(--em)}
+section{margin-top:34px}
+h2{font-size:clamp(1.3rem,3.4vw,1.9rem);margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 14px;max-width:920px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px}
+.kpi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px;min-height:104px}
+.kpi .kl{color:var(--mut);font-size:.86rem;font-weight:700}
+.kpi .kv{font-size:clamp(1.02rem,4.2vw,1.45rem);font-weight:900;color:var(--em);direction:ltr;text-align:start;unicode-bidi:isolate;word-break:break-word;overflow-wrap:anywhere;line-height:1.3}
+.kpi.warn{border-color:rgba(255,209,102,.75)}.kpi.warn .kv{color:var(--warn)}
+.kpi.bad{border-color:rgba(255,107,107,.8)}.kpi.bad .kv{color:var(--bad)}
+.filewrap{position:relative;display:inline-flex}
+.filewrap input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.filewrap input[type=file]:focus-visible+label{outline:3px solid var(--em);outline-offset:2px}
+.kpi .ku{color:var(--ice);font-size:.85rem;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px 16px}
+.ctl label{display:block;font-weight:700;font-size:.92rem;margin-bottom:4px}
+.ctl .row{display:flex;align-items:center;gap:8px}
+.ctl input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--em)}
+.ctl input[type=number]{width:96px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:6px 8px;font-size:1rem;direction:ltr}
+.ctl select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:6px 8px;font-size:1rem}
+.ctl .unit{color:var(--mut);font-size:.85rem;white-space:nowrap}
+.results{margin-top:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:320px}
+th,td{padding:8px 10px;border-bottom:1px solid rgba(56,225,255,.16);text-align:start;vertical-align:top}
+th{color:var(--ice)}
+td.v{font-weight:800;color:var(--em);direction:ltr;text-align:end;white-space:nowrap;unicode-bidi:isolate}
+html[dir=ltr] td.v{text-align:right}
+.warnbox{margin-top:12px;display:grid;gap:8px}
+.warn{border:1px solid rgba(255,209,102,.55);background:rgba(255,209,102,.1);color:#ffe9b0;border-radius:12px;padding:10px 12px;font-weight:700}
+.warn.bad{border-color:rgba(255,107,107,.6);background:rgba(255,107,107,.1);color:#ffc4c4}
+.warn.ok{border-color:rgba(52,255,178,.5);background:rgba(52,255,178,.08);color:#c9ffe9}
+canvas.plot{width:100%;height:auto;display:block;background:rgba(4,10,26,.65);border:1px solid var(--line);border-radius:16px;direction:ltr}
+.figcap{color:var(--mut);font-size:.9rem;margin-top:6px}
+.eq{direction:ltr;text-align:left;background:rgba(4,10,26,.6);border:1px solid rgba(56,225,255,.2);border-radius:12px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;overflow-x:auto;white-space:pre-wrap}
+textarea{width:100%;min-height:130px;font-size:1rem;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+input[type=file]{min-height:44px;color:var(--ink);max-width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.log{max-height:240px;overflow:auto;display:grid;gap:6px}
+.log div{border-inline-start:3px solid var(--ice);padding:4px 10px;background:rgba(56,225,255,.05);border-radius:8px;font-size:.93rem}
+.log .lt{color:var(--mut);direction:ltr;unicode-bidi:isolate;font-size:.82rem}
+footer{margin-top:44px;text-align:center;color:var(--mut)}
+footer .links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.synth{border:1px dashed rgba(255,209,102,.6);border-radius:12px;padding:10px 12px;color:#ffe9b0;margin-top:10px}
+/* Sabouna AI */
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:68px;height:68px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;z-index:60;background:radial-gradient(circle at 32% 28%,#ffb3b3,#ff3b3b 45%,#b3001b 100%);box-shadow:0 12px 34px rgba(255,59,59,.45);padding:0}
+#sabBtn .eye{position:absolute;top:24px;width:14px;height:18px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:16px}#sabBtn .eye.r{right:16px}
+#sabBtn .pupil{position:absolute;left:4px;top:6px;width:6px;height:8px;background:#141414;border-radius:50%}
+#sabBtn .mouth{position:absolute;left:50%;bottom:14px;width:22px;height:11px;transform:translateX(-50%);border-bottom:3px solid #5c0010;border-radius:0 0 22px 22px}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:14px;width:min(400px,calc(100vw - 28px));max-height:min(640px,calc(100vh - 120px));display:none;flex-direction:column;z-index:61;background:linear-gradient(180deg,#12244a,#0a1730);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden}
+#sabPanel.open{display:flex}
+#sabPanel header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+#sabPanel header b{font-size:1.05rem}
+#sabClose{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:1.1rem}
+#sabMsgs{padding:14px;overflow:auto;display:grid;gap:10px;align-content:start}
+.msg{padding:10px 12px;border-radius:14px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(255,59,59,.14);border:1px solid rgba(255,94,94,.35);justify-self:start}
+.msg.me{background:rgba(56,225,255,.14);border:1px solid var(--line);justify-self:end}
+.msg.think{color:var(--mut);font-style:italic}
+#sabChips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 10px}
+#sabChips button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:rgba(56,225,255,.07);color:var(--ink);cursor:pointer;padding:7px 12px;font-size:.88rem}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabInput{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:8px 10px;font-size:1rem}
+#sabSend{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--em);background:rgba(52,255,178,.18);color:var(--ink);font-weight:800;cursor:pointer}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.card{padding:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — حركة محسوسة فوراً على الهاتف بدون لمس ===== */
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mz-spin{to{--mz-ang:360deg}}
+@keyframes mz-flow{to{background-position:200% 50%}}
+@keyframes mz-glowpulse{0%,100%{box-shadow:0 0 0 1px rgba(56,225,255,.25),0 8px 32px rgba(0,0,0,.35),0 0 22px rgba(52,255,178,.10)}50%{box-shadow:0 0 0 1px rgba(138,125,255,.45),0 8px 32px rgba(0,0,0,.35),0 0 34px rgba(56,225,255,.28)}}
+@keyframes mz-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes mz-pulse-ic{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(56,225,255,.4))}50%{transform:scale(1.14);filter:drop-shadow(0 0 9px rgba(52,255,178,.85))}}
+@keyframes mz-shine{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mz-kenburns{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,1.5%)}}
+@keyframes mz-barflow{to{background-position:200% 0}}
+.mz-scene{position:relative;height:300px;max-width:1180px;margin:16px auto 8px;border-radius:26px;overflow:hidden;
+ background:radial-gradient(120% 160% at 50% 0%,rgba(20,60,110,.55),rgba(4,10,26,.92) 65%);
+ border:1px solid rgba(56,225,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 44px rgba(56,225,255,.18),inset 0 0 60px rgba(138,125,255,.12)}
+.mz-scene::before{content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--mz-ang),#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:mz-spin 6s linear infinite}
+.mz-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.mz-scene .mz-cap{position:absolute;bottom:12px;inset-inline:0;text-align:center;font-weight:900;letter-spacing:.16em;
+ font-size:.8rem;color:#c9f6ff;text-shadow:0 0 14px rgba(56,225,255,.9);pointer-events:none}
+@media(max-width:640px){.mz-scene{height:270px;margin-inline:10px}}
+h1{background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ animation:mz-flow 7s linear infinite;filter:drop-shadow(0 0 16px rgba(56,225,255,.35))}
+.card,.kpi,.tile,.panel,.stat,.glass{position:relative;overflow:hidden;animation:mz-glowpulse 4.5s ease-in-out infinite}
+.card:nth-child(3n),.kpi:nth-child(3n){animation-delay:1.2s}.card:nth-child(3n+1),.kpi:nth-child(3n+1){animation-delay:2.4s}
+.card::before,.kpi::before,.panel::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 5s linear infinite}
+.ic,svg.ic,.icon{animation:mz-float 3.6s ease-in-out infinite;transform-origin:center}
+.card .ic,.kpi .ic{animation:mz-pulse-ic 3s ease-in-out infinite}
+h2{position:relative}
+h2::after{content:"";display:block;height:3px;width:min(220px,60%);margin-top:8px;border-radius:3px;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 4s linear infinite}
+button,.btn,.act{position:relative;overflow:hidden}
+button::after,.btn::after,.act::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:mz-shine 3.8s ease-in-out infinite}
+img{animation:mz-kenburns 14s ease-in-out infinite alternate}
+.mz-particles{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;filter:saturate(1.7) brightness(1.6)}
+@media(prefers-reduced-motion:reduce){.mz-scene::before,h1,.card,.kpi,.tile,.panel,.stat,.glass,.ic,svg.ic,.icon,
+ h2::after,button::after,.btn::after,.act::after,img,.card::before,.kpi::before,.panel::before{animation:none!important}
+ .mz-particles{display:none}}
+
+</style>
+</head>
+<body>
+<noscript><div style="padding:18px;text-align:center;font-weight:700">هذا المختبر يحتاج تفعيل JavaScript للحساب والرسوم. / This lab needs JavaScript enabled for calculations and charts.</div></noscript>
+<div class="wrap" id="app">
+<header class="hero">
+  <div class="kicker">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 14</div>
+  <h1 data-ar="مختبر أنظمة القدرة والآلات الكهربائية" data-en="Power Systems &amp; Electrical Machines Lab">مختبر أنظمة القدرة والآلات الكهربائية</h1>
+  <p class="sub" data-ar="حمل ثلاثي الطور وتصحيح معامل قدرة بمكثفات، محوّل (تنظيم جهد وكفاءة)، محرك حثي بنموذج كلوس، خط نقل قصير/متوسط مبسّط، وتيار قصر عند القضبان — كلها محسوبة لحظياً من مدخلاتك، بمعادلات ومراجع وحدود نموذج موثقة، وبلا أي ادعاء قياسات حقيقية." data-en="Three-phase load with capacitor power-factor correction, transformer (voltage regulation and efficiency), Kloss-model induction motor, simplified short/medium transmission line, and busbar short-circuit — all computed live from your inputs, with documented equations, references and model limits, and no claim of real measurements.">حمل ثلاثي الطور وتصحيح معامل قدرة بمكثفات، محوّل (تنظيم جهد وكفاءة)، محرك حثي بنموذج كلوس، خط نقل قصير/متوسط مبسّط، وتيار قصر عند القضبان — كلها محسوبة لحظياً من مدخلاتك، بمعادلات ومراجع وحدود نموذج موثقة، وبلا أي ادعاء قياسات حقيقية.</p>
+  <p class="dev">Developer: MURTAZA · <span data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</span></p>
+  <nav class="top" id="topNav" aria-label="Lab sections">
+    <a class="btn" href="#dash" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+    <a class="btn" href="#load" data-ar="الحمل ثلاثي الطور" data-en="Three-Phase Load">الحمل ثلاثي الطور</a>
+    <a class="btn" href="#xfmr" data-ar="المحوّل" data-en="Transformer">المحوّل</a>
+    <a class="btn" href="#motor" data-ar="المحرك الحثي" data-en="Induction Motor">المحرك الحثي</a>
+    <a class="btn" href="#line" data-ar="خط النقل" data-en="Transmission Line">خط النقل</a>
+    <a class="btn" href="#fault" data-ar="تيار القصر" data-en="Short Circuit">تيار القصر</a>
+    <a class="btn" href="#import" data-ar="استيراد CSV" data-en="CSV Import">استيراد CSV</a>
+    <a class="btn" href="#theory" data-ar="النظرية والحدود" data-en="Theory &amp; Limits">النظرية والحدود</a>
+  </nav>
+  <div class="langbar" id="langBar" role="group" aria-label="Language">
+    <button type="button" class="act" id="langAr" aria-pressed="true">العربية</button>
+    <button type="button" class="act" id="langEn" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section id="dash">
+  <h2 data-ar="لوحة التحكم — 12 مؤشراً محسوباً حياً" data-en="Dashboard — 12 live computed indicators">لوحة التحكم — 12 مؤشراً محسوباً حياً</h2>
+  <p class="lead" data-ar="كل مؤشر يُحسب لحظياً من مدخلات الوحدات الخمس أسفله. غيّر أي منزلق وستتحدث اللوحة والرسوم والجداول فوراً." data-en="Every indicator is computed live from the five module inputs below. Move any slider and the dashboard, charts and tables update instantly.">كل مؤشر يُحسب لحظياً من مدخلات الوحدات الخمس أسفله. غيّر أي منزلق وستتحدث اللوحة والرسوم والجداول فوراً.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="actions">
+    <button type="button" class="act primary" id="expCsv" data-ar="تصدير النتائج CSV" data-en="Export results CSV">تصدير النتائج CSV</button>
+    <button type="button" class="act primary" id="expJson" data-ar="تصدير النتائج JSON" data-en="Export results JSON">تصدير النتائج JSON</button>
+  </div>
+</section>
+
+<section id="load">
+  <h2 data-ar="1) حمل ثلاثي الطور متوازن وتصحيح معامل القدرة" data-en="1) Balanced Three-Phase Load &amp; Power-Factor Correction">1) حمل ثلاثي الطور متوازن وتصحيح معامل القدرة</h2>
+  <p class="lead" data-ar="قدرة ظاهرة وردّية، تيار خط وطور، معاوقة طور مكافئة، وبنك مكثفات للوصول لمعامل قدرة هدف مع سعة كل طور (Y أو Δ) ونسبة خسائر I²R بعد التصحيح." data-en="Apparent and reactive power, line and phase currents, equivalent phase impedance, and a capacitor bank to reach a target power factor with per-phase capacitance (Y or Δ) and the I²R loss ratio after correction.">قدرة ظاهرة وردّية، تيار خط وطور، معاوقة طور مكافئة، وبنك مكثفات للوصول لمعامل قدرة هدف مع سعة كل طور (Y أو Δ) ونسبة خسائر I²R بعد التصحيح.</p>
+  <div class="grid2">
+    <div class="card"><div class="controls" id="ctl-load"></div><div class="results" id="res-load"></div><div class="warnbox" id="warn-load" aria-live="polite"></div></div>
+    <div class="card">
+      <canvas class="plot" id="cvPhasor" width="640" height="520" role="img" aria-label="Three-phase voltage and current phasor diagram"></canvas>
+      <p class="figcap" data-ar="مخطط طوري دوّار: جهود الأطوار Va/Vb/Vc وتياراتها Ia/Ib/Ic مزاحة بزاوية معامل القدرة (متأخر/متقدم). المقادير مُطبَّعة للعرض، والزوايا حقيقية من الحساب." data-en="Rotating phasor diagram: phase voltages Va/Vb/Vc and currents Ia/Ib/Ic displaced by the power-factor angle (lag/lead). Magnitudes are normalised for display; angles are the computed ones.">مخطط طوري دوّار: جهود الأطوار Va/Vb/Vc وتياراتها Ia/Ib/Ic مزاحة بزاوية معامل القدرة (متأخر/متقدم). المقادير مُطبَّعة للعرض، والزوايا حقيقية من الحساب.</p>
+    </div>
+  </div>
+</section>
+
+<section id="xfmr">
+  <h2 data-ar="2) المحوّل — تنظيم الجهد والكفاءة" data-en="2) Transformer — Voltage Regulation &amp; Efficiency">2) المحوّل — تنظيم الجهد والكفاءة</h2>
+  <p class="lead" data-ar="تنظيم جهد دقيق بالطور من %R و%X وكسر الحمل، كفاءة من فقد الحديد والنحاس، حمل أقصى كفاءة، وتيار قصر ثانوي تقريبي بمصدر صلب (موسوم كتقريب)." data-en="Exact phasor voltage regulation from %R, %X and load fraction, efficiency from iron and copper losses, maximum-efficiency load, and an approximate secondary short-circuit current for a stiff source (labelled as an approximation).">تنظيم جهد دقيق بالطور من %R و%X وكسر الحمل، كفاءة من فقد الحديد والنحاس، حمل أقصى كفاءة، وتيار قصر ثانوي تقريبي بمصدر صلب (موسوم كتقريب).</p>
+  <div class="grid2">
+    <div class="card"><div class="controls" id="ctl-xfmr"></div><div class="results" id="res-xfmr"></div><div class="warnbox" id="warn-xfmr" aria-live="polite"></div></div>
+    <div class="card">
+      <canvas class="plot" id="cvEff" width="640" height="440" role="img" aria-label="Transformer efficiency versus load fraction curve"></canvas>
+      <p class="figcap" data-ar="كفاءة المحوّل مقابل كسر الحمل من 0.05 إلى 1.5، مع نقطة التشغيل الحالية وخط حمل أقصى كفاءة √(Pi/Pcu) إن وقع داخل المدى." data-en="Transformer efficiency versus load fraction from 0.05 to 1.5, with the current operating point and the maximum-efficiency load line √(Pi/Pcu) when inside the range.">كفاءة المحوّل مقابل كسر الحمل من 0.05 إلى 1.5، مع نقطة التشغيل الحالية وخط حمل أقصى كفاءة √(Pi/Pcu) إن وقع داخل المدى.</p>
+    </div>
+  </div>
+</section>
+
+<section id="motor">
+  <h2 data-ar="3) المحرك الحثي — نموذج كلوس (تقريب موسوم)" data-en="3) Induction Motor — Kloss Model (Labelled Approximation)">3) المحرك الحثي — نموذج كلوس (تقريب موسوم)</h2>
+  <p class="lead" data-ar="منحنى عزم–انزلاق بصيغة كلوس المبسطة، قدرات الثغرة الهوائية والميكانيكية وفقد نحاس الدوّار، وكفاءة في وضع المحرك فقط مع إعلان أوضاع التوليد والكبح والمنطقة غير المستقرة." data-en="Torque–slip curve from the simplified Kloss formula, air-gap and mechanical powers, rotor copper loss, and efficiency in motoring mode only, with generating, braking and unstable-region modes announced.">منحنى عزم–انزلاق بصيغة كلوس المبسطة، قدرات الثغرة الهوائية والميكانيكية وفقد نحاس الدوّار، وكفاءة في وضع المحرك فقط مع إعلان أوضاع التوليد والكبح والمنطقة غير المستقرة.</p>
+  <div class="grid2">
+    <div class="card"><div class="controls" id="ctl-motor"></div><div class="results" id="res-motor"></div><div class="warnbox" id="warn-motor" aria-live="polite"></div></div>
+    <div class="card">
+      <canvas class="plot" id="cvTorque" width="640" height="440" role="img" aria-label="Induction motor torque slip curve"></canvas>
+      <p class="figcap" data-ar="عزم كلوس مقابل الانزلاق من −0.2 إلى 1.2، مع خط انزلاق الانهيار s_max ونقطة التشغيل الحالية." data-en="Kloss torque versus slip from −0.2 to 1.2, with the breakdown-slip line s_max and the current operating point.">عزم كلوس مقابل الانزلاق من −0.2 إلى 1.2، مع خط انزلاق الانهيار s_max ونقطة التشغيل الحالية.</p>
+    </div>
+  </div>
+</section>
+
+<section id="line">
+  <h2 data-ar="4) خط نقل قصير/متوسط مبسّط (R–X سلسلة فقط)" data-en="4) Simplified Short/Medium Transmission Line (Series R–X Only)">4) خط نقل قصير/متوسط مبسّط (R–X سلسلة فقط)</h2>
+  <p class="lead" data-ar="حل دقيق لجهد الطرف المستقبِل من معادلة تربيعية بلا سعة خط (موسوم)، مع تيار وخسائر وزاوية قدرة وهبوط جهد وكفاءة نقل. إن لم يوجد حل حقيقي يُعلَن انهيار الجهد صراحة بلا أرقام وهمية." data-en="Exact receiving-end voltage from the quadratic equation with no line capacitance (labelled), plus current, losses, power angle, voltage drop and transmission efficiency. If no real solution exists, voltage collapse is announced explicitly with no invented numbers.">حل دقيق لجهد الطرف المستقبِل من معادلة تربيعية بلا سعة خط (موسوم)، مع تيار وخسائر وزاوية قدرة وهبوط جهد وكفاءة نقل. إن لم يوجد حل حقيقي يُعلَن انهيار الجهد صراحة بلا أرقام وهمية.</p>
+  <div class="grid2">
+    <div class="card"><div class="controls" id="ctl-line"></div><div class="results" id="res-line"></div><div class="warnbox" id="warn-line" aria-live="polite"></div></div>
+    <div class="card">
+      <canvas class="plot" id="cvLine" width="640" height="440" role="img" aria-label="Sending and receiving end voltage per unit bars"></canvas>
+      <p class="figcap" data-ar="جهد الإرسال والاستقبال بالوحدة النسبية pu مع نطاق القبول 0.9–1.1 pu مظلَّلاً." data-en="Sending and receiving voltage in per-unit with the 0.9–1.1 pu acceptance band shaded.">جهد الإرسال والاستقبال بالوحدة النسبية pu مع نطاق القبول 0.9–1.1 pu مظلَّلاً.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fault">
+  <h2 data-ar="5) تيار القصر عند القضبان وهامش القاطع" data-en="5) Busbar Short-Circuit Current &amp; Breaker Margin">5) تيار القصر عند القضبان وهامش القاطع</h2>
+  <p class="lead" data-ar="معاوقة مصدر على قاعدة المحوّل تُجمع مقدارياً مع %Z (تقريب موسوم يتجاهل اختلاف زاوية X/R)، ثم تيار قصر وقدرة قصر عند القضبان وحكم كفاية القاطع." data-en="Source impedance on the transformer base added in magnitude to %Z (labelled approximation ignoring X/R angle difference), then fault current, busbar fault MVA and a breaker adequacy verdict.">معاوقة مصدر على قاعدة المحوّل تُجمع مقدارياً مع %Z (تقريب موسوم يتجاهل اختلاف زاوية X/R)، ثم تيار قصر وقدرة قصر عند القضبان وحكم كفاية القاطع.</p>
+  <div class="card"><div class="controls" id="ctl-fault"></div><div class="results" id="res-fault"></div><div class="warnbox" id="warn-fault" aria-live="polite"></div></div>
+</section>
+
+<section id="import">
+  <h2 data-ar="6) استيراد نقاط تشغيل CSV" data-en="6) Import Operating Points (CSV)">6) استيراد نقاط تشغيل CSV</h2>
+  <p class="lead" data-ar="الأعمدة: name,P_kW,pf,V_LL (ترويسة اختيارية، اقتباس CSV مدعوم). يُتحقق من كل صف (P&gt;0، ‏0.5≤pf≤1، ‏V&gt;0)، الصفوف الخاطئة تُرفض مع سبب، والحد 500 صف مع إعلان الاقتطاع. يُحسب التيار وQ ومكثف هدف 0.95، وتُرتَّب النتائج تنازلياً بالتيار." data-en="Columns: name,P_kW,pf,V_LL (optional header, CSV quoting supported). Every row is validated (P&gt;0, 0.5≤pf≤1, V&gt;0), bad rows are rejected with a reason, limit 500 rows with truncation announced. Current, Q and 0.95-target capacitor are computed, sorted descending by current.">الأعمدة: name,P_kW,pf,V_LL (ترويسة اختيارية، اقتباس CSV مدعوم). يُتحقق من كل صف (P&gt;0، ‏0.5≤pf≤1، ‏V&gt;0)، الصفوف الخاطئة تُرفض مع سبب، والحد 500 صف مع إعلان الاقتطاع. يُحسب التيار وQ ومكثف هدف 0.95، وتُرتَّب النتائج تنازلياً بالتيار.</p>
+  <div class="card">
+    <label for="csvText" data-ar="الصق بيانات CSV هنا" data-en="Paste CSV data here">الصق بيانات CSV هنا</label>
+    <textarea id="csvText" dir="ltr" placeholder="name,P_kW,pf,V_LL&#10;Workshop A,100,0.8,400"></textarea>
+    <div class="actions">
+      <button type="button" class="act primary" id="csvRun" data-ar="تحليل CSV" data-en="Analyse CSV">تحليل CSV</button>
+      <button type="button" class="act" id="csvSample" data-ar="عيّنة اصطناعية (5 نقاط)" data-en="Synthetic sample (5 points)">عيّنة اصطناعية (5 نقاط)</button>
+      <span class="filewrap"><input type="file" id="csvFile" accept=".csv,text/csv,text/plain" aria-label="CSV file"><label class="btn" for="csvFile" data-ar="اختيار ملف CSV" data-en="Choose CSV file">اختيار ملف CSV</label></span>
+      <button type="button" class="act" id="csvExpCsv" data-ar="تصدير نتائج الاستيراد CSV" data-en="Export import results CSV">تصدير نتائج الاستيراد CSV</button>
+      <button type="button" class="act" id="csvExpJson" data-ar="تصدير نتائج الاستيراد JSON" data-en="Export import results JSON">تصدير نتائج الاستيراد JSON</button>
+    </div>
+    <div class="synth" data-ar="تنبيه: زر العيّنة يولّد 5 نقاط اصطناعية للتجربة فقط — ليست قياسات حقيقية." data-en="Note: the sample button generates 5 synthetic points for trying the tool only — not real measurements.">تنبيه: زر العيّنة يولّد 5 نقاط اصطناعية للتجربة فقط — ليست قياسات حقيقية.</div>
+    <div id="csvSummary" style="margin-top:12px"></div>
+    <div class="results" id="csvTable"></div>
+    <div class="warnbox" id="csvRejects" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="logsec">
+  <h2 data-ar="سجل الأحداث" data-en="Event Log">سجل الأحداث</h2>
+  <p class="lead" data-ar="تغيّرات مهمة وتحذيرات واستيراد وتصدير — تُسجَّل هنا لحظياً." data-en="Significant changes, warnings, imports and exports — logged here live.">تغيّرات مهمة وتحذيرات واستيراد وتصدير — تُسجَّل هنا لحظياً.</p>
+  <div class="card"><div class="log" id="eventLog" aria-live="polite"></div></div>
+</section>
+
+<section id="howto">
+  <h2 data-ar="طريقة الاستخدام" data-en="How to Use">طريقة الاستخدام</h2>
+  <div class="card">
+    <ol>
+      <li data-ar="بدّل اللغة من زرّي العربية/English (ينعكس في رابط ?lang=) ثم عدّل أي منزلق أو حقل رقمي في الوحدات الخمس أعلاه؛ تتحدث لوحة المؤشرات والجداول والرسوم لحظياً." data-en="Switch language with the العربية/English buttons (reflected in the ?lang= URL), then adjust any slider or number field in the five modules above; the dashboard, tables and charts update live.">بدّل اللغة من زرّي العربية/English (ينعكس في رابط ?lang=) ثم عدّل أي منزلق أو حقل رقمي في الوحدات الخمس أعلاه؛ تتحدث لوحة المؤشرات والجداول والرسوم لحظياً.</li>
+      <li data-ar="اقرأ التحذيرات تحت كل وحدة (انهيار جهد، منطقة غير مستقرة، قاطع غير كافٍ…) وسجل الأحداث لما تغيّر أو زال." data-en="Read the warnings under each module (voltage collapse, unstable region, inadequate breaker…) and the event log for what changed or cleared.">اقرأ التحذيرات تحت كل وحدة (انهيار جهد، منطقة غير مستقرة، قاطع غير كافٍ…) وسجل الأحداث لما تغيّر أو زال.</li>
+      <li data-ar="استورد نقاط تشغيل CSV (name,P_kW,pf,V_LL) أو جرّب العيّنة الاصطناعية الموسومة، ثم صدّر النتائج CSV/JSON من أزرار اللوحة وقسم الاستيراد." data-en="Import CSV operating points (name,P_kW,pf,V_LL) or try the labelled synthetic sample, then export results as CSV/JSON from the dashboard and import buttons.">استورد نقاط تشغيل CSV (name,P_kW,pf,V_LL) أو جرّب العيّنة الاصطناعية الموسومة، ثم صدّر النتائج CSV/JSON من أزرار اللوحة وقسم الاستيراد.</li>
+      <li data-ar="اسأل صابونة AI (الكرة الحمراء) عن بيانات المختبر الحية أو أي سؤال عام." data-en="Ask Sabouna AI (the red ball) about live lab data or any general question.">اسأل صابونة AI (الكرة الحمراء) عن بيانات المختبر الحية أو أي سؤال عام.</li>
+    </ol>
+    <p class="lead" data-ar="ملاحظة مهمة: الوحدات الخمس مستقلة تعليمياً لا شبكة واحدة — مدخلات كل وحدة لا تغذّي الأخرى تلقائياً (مثلاً قدرة المحوّل في وحدة القصر تُدخل منفصلة)." data-en="Important: the five modules are educationally independent, not one network — each module's inputs do not feed the others automatically (for example the transformer rating in the fault module is entered separately).">ملاحظة مهمة: الوحدات الخمس مستقلة تعليمياً لا شبكة واحدة — مدخلات كل وحدة لا تغذّي الأخرى تلقائياً (مثلاً قدرة المحوّل في وحدة القصر تُدخل منفصلة).</p>
+  </div>
+</section>
+
+<section id="theory">
+  <h2 data-ar="المعادلات والمراجع وحدود النموذج" data-en="Equations, References &amp; Model Limits">المعادلات والمراجع وحدود النموذج</h2>
+  <div class="card">
+    <div class="eq" id="eqBlock" data-ar="الحمل:  S = P/pf [kVA] · Q = P·tan(acos pf) (+ متأخر) · I_line = S·1000/(√3·V_LL)
+  V_ph: نجمة Y = V_LL/√3، دلتا Δ = V_LL · I_ph: نجمة = I_line، دلتا = I_line/√3 · |Z_ph| = V_ph/I_ph، الزاوية ±acos(pf)
+  المكثف: Qc = P·(tanθ1 − tanθ2) [kvar، فقط إن كان متأخراً والهدف أكبر من الحالي]
+  سعة الطور C: نجمة Y = Qc·1000/(ω·V_LL²) [F] · دلتا Δ = Qc·1000/(3ω·V_LL²) [F] · نسبة I²R = (I2/I1)²
+المحوّل: r = %R/100، وx_ = %X/100 (المفاعلة)، وx = كسر الحمل (x=1 يعني الحمل المقنن)
+  a = x(r·cosθ ± x_·sinθ)، b = x(x_·cosθ ∓ r·sinθ)  (+ متأخر / − متقدم)
+  VR = (√((1+a)²+b²) − 1)·100%  (تنظيم سالب VR&lt;0 يعني ارتفاع جهد، يحدث غالباً مع معامل قدرة متقدم)
+  η = x·S·pf / (x·S·pf + Pi + x²·Pcu) · x_ηmax = √(Pi/Pcu)
+  Isc2 ≈ I_rated2/√(r²+x_²)  (مصدر صلب — تقريب؛ r=x_=0 يعني تيار قصر غير منتهٍ نظرياً)
+المحرك (كلوس، تقريب): ns = 120f/poles · nr = ns(1−s) · fr = s·f
+  T_r = (P_rated+P_fric)/ω_r,rated  ⇒  Pout(s_r) = Pm−P_fric = P_rated (الاحتكاك لا يُحسب مرتين)
+  T/Tmax = 2/(s/smax + smax/s) · Tmax = T_r·(s_r/smax + smax/s_r)/2
+  Pag = T_e·ωs · Pm = Pag(1−s) · Pcu2 = s·Pag · η = (Pm−P_fric)/(Pag+P_stator+iron)، وضع محرك فقط
+الخط (R–X سلسلة، بلا سعة خط): p=P/3، q=Q/3، A = R·p+X·q، B = X·p−R·q
+  y=Vr_ph²: y² + (2A−Vs_ph²)y + (A²+B²) = 0 (الجذر الأكبر؛ مميّز سالب ⇒ انهيار جهد)
+  I = √(p²+q²)/Vr_ph · الخسائر = 3I²R · δ = atan2(B, y+A) · Vr_pu = Vr_LL/Vs_LL (نسبة لجهد الإرسال)
+  كفاءة النقل η = P/(P+losses)  (P=0 وQ≠0 ⇒ ‏0٪؛ غير معرّفة فقط عند P=Q=0)
+القصر: Z_src(pu) = S_base_kVA/(Ssc_MVA·1000) · Z_tot = Z_src + %Z/100 (جمع مقادير — تقريب،
+  ولأن |Z1+Z2| ≤ |Z1|+|Z2| فإن Isc يُقلَّل عن الحل الطوري: غير متحفظ، وليس دراسة حماية معتمدة)
+  Isc = I_rated2/Z_tot · Ssc_bus = S_base_MVA/Z_tot · هامش القاطع = kA_breaker − Isc_kA
+نقاط CSV: S = P/pf · Q = P·tan(acos pf) · I = S·1000/(√3·V_LL)
+  Qc(لهدف 0.95) = P·(tan(acos pf) − tan(acos 0.95)) إن كان pf&lt;0.95 وإلا صفر  [kvar]" data-en="Load:  S = P/pf [kVA] · Q = P·tan(acos pf) (+ lag) · I_line = S·1000/(√3·V_LL)
+  V_ph: Y = V_LL/√3, Δ = V_LL · I_ph: Y = I_line, Δ = I_line/√3 · |Z_ph| = V_ph/I_ph, ∠ = ±acos(pf)
+  Capacitor: Qc = P·(tanθ1 − tanθ2) [kvar, only if lagging &amp; pf_target &gt; pf]
+  C/phase: Y = Qc·1000/(ω·V_LL²) [F] · Δ = Qc·1000/(3ω·V_LL²) [F] · I²R ratio = (I2/I1)²
+Transformer: r = %R/100, x_ = %X/100 (reactance), x = load fraction (x=1 is rated)
+  a = x(r·cosθ ± x_·sinθ), b = x(x_·cosθ ∓ r·sinθ)  (+ lag / − lead)
+  VR = (√((1+a)²+b²) − 1)·100%  (VR&lt;0 means voltage rise, typical with leading pf)
+  η = x·S·pf / (x·S·pf + Pi + x²·Pcu) · x_ηmax = √(Pi/Pcu)
+  Isc2 ≈ I_rated2/√(r²+x_²)  (stiff source — approximation; r=x_=0 ⇒ theoretically infinite)
+Motor (Kloss, approximation): ns = 120f/poles · nr = ns(1−s) · fr = s·f
+  T_r = (P_rated+P_fric)/ω_r,rated  ⇒  Pout(s_r) = Pm−P_fric = P_rated (no double-counted friction)
+  T/Tmax = 2/(s/smax + smax/s) · Tmax = T_r·(s_r/smax + smax/s_r)/2
+  Pag = T_e·ωs · Pm = Pag(1−s) · Pcu2 = s·Pag · η = (Pm−P_fric)/(Pag+P_stator+iron), motoring only
+Line (series R–X, no capacitance): p=P/3, q=Q/3, A = R·p+X·q, B = X·p−R·q
+  y=Vr_ph²: y² + (2A−Vs_ph²)y + (A²+B²) = 0 (larger root; discriminant &lt; 0 ⇒ voltage collapse)
+  I = √(p²+q²)/Vr_ph · losses = 3I²R · δ = atan2(B, y+A) · Vr_pu = Vr_LL/Vs_LL
+  Transmission η = P/(P+losses)  (P=0,Q≠0 ⇒ 0%; undefined only at P=Q=0)
+Fault: Z_src(pu) = S_base_kVA/(Ssc_MVA·1000) · Z_tot = Z_src + %Z/100 (magnitude sum — approximation,
+  |Z1+Z2| ≤ |Z1|+|Z2| so Isc is underestimated: non-conservative, not a certified protection study)
+  Isc = I_rated2/Z_tot · Ssc_bus = S_base_MVA/Z_tot · breaker margin = kA_breaker − Isc_kA
+CSV points: S = P/pf · Q = P·tan(acos pf) · I = S·1000/(√3·V_LL)
+  Qc(to 0.95) = P·(tan(acos pf) − tan(acos 0.95)) if pf&lt;0.95, else 0  [kvar]">الحمل:  S = P/pf [kVA] · Q = P·tan(acos pf) (+ متأخر) · I_line = S·1000/(√3·V_LL)
+  V_ph: نجمة Y = V_LL/√3، دلتا Δ = V_LL · I_ph: نجمة = I_line، دلتا = I_line/√3 · |Z_ph| = V_ph/I_ph، الزاوية ±acos(pf)
+  المكثف: Qc = P·(tanθ1 − tanθ2) [kvar، فقط إن كان متأخراً والهدف أكبر من الحالي]
+  سعة الطور C: نجمة Y = Qc·1000/(ω·V_LL²) [F] · دلتا Δ = Qc·1000/(3ω·V_LL²) [F] · نسبة I²R = (I2/I1)²
+المحوّل: r = %R/100، وx_ = %X/100 (المفاعلة)، وx = كسر الحمل (x=1 يعني الحمل المقنن)
+  a = x(r·cosθ ± x_·sinθ)، b = x(x_·cosθ ∓ r·sinθ)  (+ متأخر / − متقدم)
+  VR = (√((1+a)²+b²) − 1)·100%  (تنظيم سالب VR&lt;0 يعني ارتفاع جهد، يحدث غالباً مع معامل قدرة متقدم)
+  η = x·S·pf / (x·S·pf + Pi + x²·Pcu) · x_ηmax = √(Pi/Pcu)
+  Isc2 ≈ I_rated2/√(r²+x_²)  (مصدر صلب — تقريب؛ r=x_=0 يعني تيار قصر غير منتهٍ نظرياً)
+المحرك (كلوس، تقريب): ns = 120f/poles · nr = ns(1−s) · fr = s·f
+  T_r = (P_rated+P_fric)/ω_r,rated  ⇒  Pout(s_r) = Pm−P_fric = P_rated (الاحتكاك لا يُحسب مرتين)
+  T/Tmax = 2/(s/smax + smax/s) · Tmax = T_r·(s_r/smax + smax/s_r)/2
+  Pag = T_e·ωs · Pm = Pag(1−s) · Pcu2 = s·Pag · η = (Pm−P_fric)/(Pag+P_stator+iron)، وضع محرك فقط
+الخط (R–X سلسلة، بلا سعة خط): p=P/3، q=Q/3، A = R·p+X·q، B = X·p−R·q
+  y=Vr_ph²: y² + (2A−Vs_ph²)y + (A²+B²) = 0 (الجذر الأكبر؛ مميّز سالب ⇒ انهيار جهد)
+  I = √(p²+q²)/Vr_ph · الخسائر = 3I²R · δ = atan2(B, y+A) · Vr_pu = Vr_LL/Vs_LL (نسبة لجهد الإرسال)
+  كفاءة النقل η = P/(P+losses)  (P=0 وQ≠0 ⇒ ‏0٪؛ غير معرّفة فقط عند P=Q=0)
+القصر: Z_src(pu) = S_base_kVA/(Ssc_MVA·1000) · Z_tot = Z_src + %Z/100 (جمع مقادير — تقريب،
+  ولأن |Z1+Z2| ≤ |Z1|+|Z2| فإن Isc يُقلَّل عن الحل الطوري: غير متحفظ، وليس دراسة حماية معتمدة)
+  Isc = I_rated2/Z_tot · Ssc_bus = S_base_MVA/Z_tot · هامش القاطع = kA_breaker − Isc_kA
+نقاط CSV: S = P/pf · Q = P·tan(acos pf) · I = S·1000/(√3·V_LL)
+  Qc(لهدف 0.95) = P·(tan(acos pf) − tan(acos 0.95)) إن كان pf&lt;0.95 وإلا صفر  [kvar]</div>
+    <h3 data-ar="المراجع" data-en="References">المراجع</h3>
+    <ul>
+      <li>Grainger, J. J. &amp; Stevenson, W. D. — <i>Power System Analysis</i> <span data-ar="(قدرة ثلاثية الطور، خطوط النقل، تيار القصر)" data-en="(three-phase power, transmission line, short-circuit)">(قدرة ثلاثية الطور، خطوط النقل، تيار القصر)</span>.</li>
+      <li>Chapman, S. J. — <i>Electric Machinery Fundamentals</i> <span data-ar="(المحوّلات والمحركات الحثية)" data-en="(transformers, induction motors)">(المحوّلات والمحركات الحثية)</span>.</li>
+      <li>Fitzgerald, A. E., Kingsley, C. &amp; Umans, S. D. — <i>Electric Machinery</i> <span data-ar="(نظرية الآلات الكهربائية)" data-en="(machines theory)">(نظرية الآلات الكهربائية)</span>.</li>
+    </ul>
+    <h3 data-ar="حدود النموذج (صريحة)" data-en="Model limits (explicit)">حدود النموذج (صريحة)</h3>
+    <ul>
+      <li data-ar="حمل متوازن جيبي مستقر فقط؛ لا توافقيات ولا عدم اتزان ولا عابرات." data-en="Balanced sinusoidal steady state only; no harmonics, unbalance or transients.">حمل متوازن جيبي مستقر فقط؛ لا توافقيات ولا عدم اتزان ولا عابرات.</li>
+      <li data-ar="المحوّل: نموذج معاوقة سلسلة مكافئة، فقد حديد ثابت وفقد نحاس يتناسب مع مربع الحمل؛ لا تشبع ولا تيار مغنطة مفصّل." data-en="Transformer: equivalent series-impedance model, constant iron loss and load-squared copper loss; no saturation or detailed magnetising current.">المحوّل: نموذج معاوقة سلسلة مكافئة، فقد حديد ثابت وفقد نحاس يتناسب مع مربع الحمل؛ لا تشبع ولا تيار مغنطة مفصّل.</li>
+      <li data-ar="المحرك: صيغة كلوس تقريب تعليمي يتجاهل مقاومة الستاتور وتغيّر المعاملات مع الانزلاق؛ فقد الستاتور+الحديد ثابت موسوم كما أدخلته." data-en="Motor: the Kloss formula is a teaching approximation ignoring stator resistance and parameter variation with slip; stator+iron loss is a labelled constant as entered.">المحرك: صيغة كلوس تقريب تعليمي يتجاهل مقاومة الستاتور وتغيّر المعاملات مع الانزلاق؛ فقد الستاتور+الحديد ثابت موسوم كما أدخلته.</li>
+      <li data-ar="خط النقل: R–X سلسلة فقط بلا سعة خط (لا نموذج π)؛ مناسب للخطوط القصيرة/المتوسطة تقريبياً فقط." data-en="Line: series R–X only, no line capacitance (no π model); suitable only approximately for short/medium lines.">خط النقل: R–X سلسلة فقط بلا سعة خط (لا نموذج π)؛ مناسب للخطوط القصيرة/المتوسطة تقريبياً فقط.</li>
+      <li data-ar="تيار القصر: جمع مقادير تقريبي يتجاهل زاوية X/R ومساهمة المحركات وتناقص التيار؛ ليس دراسة حماية معتمدة." data-en="Short-circuit: magnitude-sum approximation ignoring X/R angle, motor contribution and current decrement; not a certified protection study.">تيار القصر: جمع مقادير تقريبي يتجاهل زاوية X/R ومساهمة المحركات وتناقص التيار؛ ليس دراسة حماية معتمدة.</li>
+      <li data-ar="رموز المحوّل: r=%R/100 مقاومة نسبية، x_=%X/100 مفاعلة نسبية (الشرطة السفلية تميّزها عن x كسر الحمل؛ x=1 حمل مقنن، x=0.8 يعني 80٪ منه). تنظيم سالب يعني جهد الثانوي المحمَّل أعلى من اللاحمل (ارتفاع جهد)، ويحدث غالباً مع معامل قدرة متقدم." data-en="Transformer symbols: r=%R/100 per-unit resistance, x_=%X/100 per-unit reactance (the underscore distinguishes it from x, the load fraction; x=1 is rated load, x=0.8 is 80% of it). Negative regulation means loaded secondary voltage exceeds no-load (voltage rise), typical with leading power factor.">رموز المحوّل: r=%R/100 مقاومة نسبية، x_=%X/100 مفاعلة نسبية (الشرطة السفلية تميّزها عن x كسر الحمل؛ x=1 حمل مقنن، x=0.8 يعني 80٪ منه). تنظيم سالب يعني جهد الثانوي المحمَّل أعلى من اللاحمل (ارتفاع جهد)، ويحدث غالباً مع معامل قدرة متقدم.</li>
+      <li data-ar="اشتقاق عزم المحرك المقنن: T_r=(P_rated+P_fric)/ω_r,rated حتى تكون قدرة العمود عند الانزلاق المقنن مساوية P_rated تماماً بعد طرح الاحتكاك مرة واحدة." data-en="Rated motor torque derivation: T_r=(P_rated+P_fric)/ω_r,rated so shaft power at rated slip equals P_rated exactly after subtracting friction once.">اشتقاق عزم المحرك المقنن: T_r=(P_rated+P_fric)/ω_r,rated حتى تكون قدرة العمود عند الانزلاق المقنن مساوية P_rated تماماً بعد طرح الاحتكاك مرة واحدة.</li>
+      <li data-ar="اتجاه تقريب القصر: جمع المقادير يجعل المعاوقة الكلية أكبر من مقدار الجمع الطوري، فيقلّل Isc عن الحل الطوري — أي غير متحفظ لاختيار القاطع، فلا يُبنى عليه اعتماد حماية." data-en="Fault approximation direction: magnitude sum makes total impedance larger than the phasor-sum magnitude, so Isc is underestimated versus the phasor solution — non-conservative for breaker selection; do not certify protection from it.">اتجاه تقريب القصر: جمع المقادير يجعل المعاوقة الكلية أكبر من مقدار الجمع الطوري، فيقلّل Isc عن الحل الطوري — أي غير متحفظ لاختيار القاطع، فلا يُبنى عليه اعتماد حماية.</li>
+      <li data-ar="كل العيّنات الاصطناعية موسومة صراحة، ولا توجد أي قياسات حقيقية في هذا المختبر." data-en="All synthetic samples are explicitly labelled, and there are no real measurements in this lab.">كل العيّنات الاصطناعية موسومة صراحة، ولا توجد أي قياسات حقيقية في هذا المختبر.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div><b>MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 14</b></div>
+  <div data-ar="المطور مرتضى / Developer Mortada — Developer: MURTAZA" data-en="Developer Mortada / المطور مرتضى — Developer: MURTAZA">المطور مرتضى / Developer Mortada — Developer: MURTAZA</div>
+  <div class="links">
+    <a class="btn" href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified Labs Platform">المنصة الموحدة للمختبرات</a>
+    <a class="btn" href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a>
+    <a class="btn" href="https://murtaza-omr.github.io/lab-power-systems/" data-ar="معاينة المختبر" data-en="Lab Preview">معاينة المختبر</a>
+    <a class="btn" href="https://github.com/Murtaza-omr/lab-power-systems" data-ar="المستودع" data-en="Repository">المستودع</a>
+  </div>
+  <div class="links">
+    <a class="btn" href="https://instagram.com/hd34">Instagram @hd34</a>
+    <a class="btn" href="tel:+17633422732" dir="ltr">+17633422732</a>
+    <a class="btn" href="tel:+447576061496" dir="ltr">+447576061496</a>
+  </div>
+</footer>
+</div>
+
+<button type="button" id="sabBtn" aria-label="Sabouna AI" aria-haspopup="dialog" aria-expanded="false" aria-controls="sabPanel">
+  <span class="eye l"><span class="pupil"></span></span>
+  <span class="eye r"><span class="pupil"></span></span>
+  <span class="mouth"></span>
+</button>
+<div id="sabPanel" role="dialog" aria-modal="false" aria-label="Sabouna AI">
+  <header><b data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</b><button type="button" id="sabClose" aria-label="Close">✕</button></header>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabChips"></div>
+  <form id="sabForm">
+    <input id="sabInput" type="text" autocomplete="off" aria-label="Ask Sabouna" data-ar-ph="اسأل صابونة عن المختبر أو أي سؤال…" data-en-ph="Ask Sabouna about the lab or anything…" placeholder="اسأل صابونة عن المختبر أو أي سؤال…">
+    <button type="submit" id="sabSend" data-ar="إرسال" data-en="Send">إرسال</button>
+  </form>
+</div>
+<script>
+"use strict";
+/* ===== LAB 14 pure calculations (no DOM) — Power Systems & Electrical Machines ===== */
+var SQ3=Math.sqrt(3);
+function clampNum(v,min,max){v=Number(v);if(!isFinite(v))return min;return Math.min(max,Math.max(min,v));}
+function calcLoad(o){
+  var V=Math.max(1e-9,o.V),P=Math.max(0,o.P),pf=clampNum(o.pf,0.05,1),pfT=clampNum(o.pfT,0.05,1);
+  var sign=(o.sign==="lead")?-1:1,omega=2*Math.PI*o.f;
+  var theta=Math.acos(pf),S=P/pf,Q=sign*P*Math.tan(theta);
+  var I=S*1000/(SQ3*V);
+  var Vph=(o.conn==="D")?V:V/SQ3;
+  var Iph=(o.conn==="D")?I/SQ3:I;
+  var Z=(Iph>0)?Vph/Iph:null,zAng=sign*theta*180/Math.PI;
+  var Qc=0,qcWarn=null;
+  if(sign>0&&pfT>pf){Qc=P*(Math.tan(theta)-Math.tan(Math.acos(pfT)));}
+  else if(sign<0){qcWarn="lead";}
+  else{qcWarn="target";}
+  var Cfarad=(Qc>0)?((o.conn==="D")?Qc*1000/(3*omega*V*V):Qc*1000/(omega*V*V)):0;
+  var Q2=Q-Qc,S2=Math.sqrt(P*P+Q2*Q2),I2=S2*1000/(SQ3*V);
+  var pf2=(S2>0)?P/S2:1,lossRatio=(I>0)?(I2/I)*(I2/I):1;
+  return{S:S,Q:Q,I:I,Vph:Vph,Iph:Iph,Z:Z,zAng:zAng,thetaDeg:theta*180/Math.PI,Qc:Qc,qcWarn:qcWarn,
+    CmicroF:Cfarad*1e6,Q2:Q2,S2:S2,I2:I2,pf2:pf2,lossRatio:lossRatio,sign:sign};
+}
+function xfmrEta(S,x,pf,Pi,Pcu){
+  var Pout=x*S*pf,losses=Pi+x*x*Pcu,den=Pout+losses;
+  /* eta is undefined (null) at 0/0, e.g. x=0 with no losses; capped at 1. */
+  return{Pout:Pout,losses:losses,eta:(den>0)?Math.min(1,Pout/den):null};
+}
+function calcTransformer(o){
+  var r=o.pctR/100,xr=o.pctX/100,x=Math.max(0,o.x),pf=clampNum(o.pf,0.05,1);
+  var sign=(o.sign==="lead")?-1:1,theta=Math.acos(pf);
+  var a=x*(r*Math.cos(theta)+sign*xr*Math.sin(theta));
+  var b=x*(xr*Math.cos(theta)-sign*r*Math.sin(theta));
+  var VR=(Math.sqrt((1+a)*(1+a)+b*b)-1)*100;
+  var e=xfmrEta(o.S,x,pf,o.Pi,o.Pcu);
+  var xMaxEff=(o.Pcu>0)?Math.sqrt(Math.max(0,o.Pi)/o.Pcu):null;
+  var I1r=o.S*1000/(SQ3*Math.max(1e-9,o.V1)),I2r=o.S*1000/(SQ3*Math.max(1e-9,o.V2));
+  var zMag=Math.sqrt(r*r+xr*xr),Isc=(zMag>0)?I2r/zMag:null;
+  return{r:r,xr:xr,a:a,b:b,VR:VR,Pout:e.Pout,losses:e.losses,eta:e.eta,xMaxEff:xMaxEff,
+    I1r:I1r,I2r:I2r,zMag:zMag,Isc:Isc,sign:sign};
+}
+function klossTorque(Tmax,s,smax){
+  if(s===0||smax===0)return 0;
+  return Tmax*2/(s/smax+smax/s);
+}
+function calcMotor(o){
+  var poles=Math.max(2,o.poles),ns=120*o.f/poles,nr=ns*(1-o.s),fr=o.s*o.f;
+  var omegaS=2*Math.PI*ns/60,omegaRrated=2*Math.PI*ns*(1-o.sr)/60;
+  /* T_r=(P_rated+P_fric)/omega_r,rated so shaft Pout at s=s_r equals P_rated
+     (friction is not double-counted: Pm(s_r)=P_rated+P_fric, Pout=Pm-P_fric). */
+  var Tr=(omegaRrated>0)?(o.Prated+Math.max(0,o.Pfric))*1000/omegaRrated:0;
+  var Tmax=(o.sr>0&&o.smax>0)?Tr*(o.sr/o.smax+o.smax/o.sr)/2:0;
+  var Te=klossTorque(Tmax,o.s,o.smax),Tstart=klossTorque(Tmax,1,o.smax);
+  var Pag=Te*omegaS/1000,Pm=Pag*(1-o.s),Pcu2=o.s*Pag;
+  var Pout=Pm-o.Pfric,Pin=Pag+o.Pstator;
+  var mode=(o.s<0)?"generating":(o.s===0)?"synchronous":(o.s<1)?"motoring":(o.s===1)?"standstill":"braking";
+  var eta=(o.s>0&&o.s<1&&Pout>0&&Pin>0)?Pout/Pin:null;
+  var unstable=(o.s>o.smax&&o.s<1);
+  var unstableGen=(o.s<-o.smax);
+  return{ns:ns,nr:nr,fr:fr,omegaS:omegaS,Tr:Tr,Tmax:Tmax,Te:Te,Tstart:Tstart,Pag:Pag,Pm:Pm,
+    Pcu2:Pcu2,Pout:Pout,Pin:Pin,eta:eta,mode:mode,unstable:unstable,unstableGen:unstableGen};
+}
+function calcLine(o){
+  var p=o.P*1e6/3,q=o.Q*1e6/3,Vsph=o.Vs*1000/SQ3;
+  var Rt=o.R*o.len,Xt=o.X*o.len,A=Rt*p+Xt*q,B=Xt*p-Rt*q;
+  var disc=Math.pow(2*A-Vsph*Vsph,2)-4*(A*A+B*B);
+  if(disc<0||Vsph<=0)return{valid:false,disc:disc,Rt:Rt,Xt:Xt};
+  var y=(-(2*A-Vsph*Vsph)+Math.sqrt(disc))/2;
+  if(!(y>0))return{valid:false,disc:disc,Rt:Rt,Xt:Xt};
+  var Vrph=Math.sqrt(y),VrLL=Vrph*SQ3/1000,pu=VrLL/o.Vs;
+  var I=Math.sqrt(p*p+q*q)/Vrph,losses=3*I*I*Rt/1e6;
+  var delta=Math.atan2(B,y+A)*180/Math.PI,drop=(o.Vs-VrLL)/o.Vs*100;
+  /* P=0,Q!=0: losses>0 with no delivered power => eff=0%. Only P=Q=0 is undefined. */
+  var eff=(o.P===0&&o.Q===0)?null:((o.P+losses)>0?o.P/(o.P+losses):null);
+  return{valid:true,disc:disc,Rt:Rt,Xt:Xt,Vrph:Vrph,VrLL:VrLL,pu:pu,I:I,losses:losses,
+    delta:delta,drop:drop,eff:eff,puWarn:(pu<0.9||pu>1.1)};
+}
+function calcFault(o){
+  var Zsrc=o.Sbase/(Math.max(1e-9,o.Ssc)*1000),Ztot=Zsrc+o.pctZ/100;
+  var I2r=o.Sbase*1000/(SQ3*Math.max(1e-9,o.V2));
+  var Isc=(Ztot>0)?I2r/Ztot:null,IscKA=(Isc===null)?null:Isc/1000;
+  var SscBus=(Ztot>0)?(o.Sbase/1000)/Ztot:null;
+  var margin=(IscKA===null)?null:o.breaker-IscKA;
+  return{Zsrc:Zsrc,Ztot:Ztot,I2r:I2r,Isc:Isc,IscKA:IscKA,SscBus:SscBus,margin:margin,
+    marginal:(margin!==null&&margin===0),
+    ok:(margin!==null&&margin>0)};
+}
+function parseCSVRowsWithLines(text){
+  var rows=[],row=[],cur="",inQ=false,i,c,line=1,rowLine=1;
+  text=String(text||"").replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+  for(i=0;i<text.length;i++){c=text[i];
+    if(inQ){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else inQ=false;}
+      else{if(c==="\n")line++;cur+=c;}}
+    else if(c==='"'&&cur===""){inQ=true;}
+    else if(c===","){row.push(cur);cur="";}
+    else if(c==="\n"){row.push(cur);cur="";rows.push({cells:row,line:rowLine});row=[];line++;rowLine=line;}
+    else cur+=c;}
+  if(cur!==""||row.length){row.push(cur);rows.push({cells:row,line:rowLine});}
+  return rows.filter(function(r){return r.cells.some(function(x){return String(x).trim()!=="";});});
+}
+function parseCSVRows(text){
+  return parseCSVRowsWithLines(text).map(function(r){return r.cells;});
+}
+var STRICT_NUM=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+function strictNum(v){
+  var t=String(v===null||v===undefined?"":v).trim();
+  if(!STRICT_NUM.test(t))return NaN; /* rejects 0x.., Infinity, blanks, junk */
+  return Number(t);
+}
+function analyseOperatingPoints(text){
+  var raw=parseCSVRowsWithLines(text),out={rows:[],rejected:[],truncated:false,total:0};
+  if(!raw.length)return out;
+  var start=0,colMap=null,expected=null;
+  var first=raw[0].cells.map(function(x){return String(x).trim().toLowerCase();});
+  var known=["name","p_kw","pf","v_ll"];
+  /* Header only when complete: p_kw, pf and v_ll all present (name optional)
+     and every cell is a known column name. A data row whose name is "pf"
+     or "name" is therefore never swallowed as a header. */
+  if(first.indexOf("p_kw")>=0&&first.indexOf("pf")>=0&&first.indexOf("v_ll")>=0&&
+     first.every(function(x){return known.indexOf(x)>=0;})&&
+     new Set(first).size===first.length){
+    start=1;expected=first.length;colMap={};
+    first.forEach(function(x,i){colMap[x]=i;});
+  }
+  var data=raw.slice(start);out.total=data.length;
+  if(data.length>500){out.truncated=true;data=data.slice(0,500);}
+  data.forEach(function(entry,idx){
+    var r=entry.cells.slice(),line=entry.line;
+    while(r.length&&String(r[r.length-1]).trim()==="")r.pop();
+    var name,P,pf,V;
+    if(colMap){
+      if(r.length>expected){out.rejected.push({line:line,reason:"extra"});return;}
+      if(r.length<expected){out.rejected.push({line:line,reason:"columns"});return;}
+      name=(colMap.name!==undefined)?String(r[colMap.name]).trim():"Row "+(idx+1);
+      P=strictNum(r[colMap.p_kw]);pf=strictNum(r[colMap.pf]);V=strictNum(r[colMap.v_ll]);
+    }else if(r.length===4){name=String(r[0]).trim();P=strictNum(r[1]);pf=strictNum(r[2]);V=strictNum(r[3]);}
+    else if(r.length===3){name="Row "+(idx+1);P=strictNum(r[0]);pf=strictNum(r[1]);V=strictNum(r[2]);}
+    else if(r.length>4){out.rejected.push({line:line,reason:"extra"});return;}
+    else{out.rejected.push({line:line,reason:"columns"});return;}
+    if(!name)name="Row "+(idx+1);
+    if(!isFinite(P)||P<=0){out.rejected.push({line:line,reason:"P"});return;}
+    if(!isFinite(pf)||pf<0.5||pf>1){out.rejected.push({line:line,reason:"pf"});return;}
+    if(!isFinite(V)||V<=0){out.rejected.push({line:line,reason:"V"});return;}
+    var S=P/pf,Q=P*Math.tan(Math.acos(pf)),I=S*1000/(SQ3*V);
+    var Qc=(pf<0.95)?P*(Math.tan(Math.acos(pf))-Math.tan(Math.acos(0.95))):0;
+    if(!isFinite(S)||!isFinite(Q)||!isFinite(I)||!isFinite(Qc)){
+      out.rejected.push({line:line,reason:"overflow"});return;}
+    out.rows.push({name:name,P_kW:P,pf:pf,V_LL:V,S_kVA:S,Q_kvar:Q,I_A:I,Qc_kvar_to_0_95:Qc,valid:true});
+  });
+  out.rows.sort(function(a,b){return b.I_A-a.I_A;});
+  return out;
+}
+function csvCell(v){
+  if(v===null||v===undefined)return"";
+  if(typeof v==="number")return isFinite(v)?String(v):"";
+  var s=String(v);
+  if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+  if(/[",\n]/.test(s))s='"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function toCSV(headers,rows){
+  var lines=[headers.map(csvCell).join(",")];
+  rows.forEach(function(r){lines.push(r.map(csvCell).join(","));});
+  return lines.join("\n")+"\n";
+}
+function cleanJSON(v){
+  return JSON.parse(JSON.stringify(v,function(k,val){
+    return (typeof val==="number"&&!isFinite(val))?null:val;}));
+}
+var LAB14={clampNum:clampNum,calcLoad:calcLoad,calcTransformer:calcTransformer,calcMotor:calcMotor,calcLine:calcLine,
+  calcFault:calcFault,klossTorque:klossTorque,xfmrEta:xfmrEta,parseCSVRows:parseCSVRows,
+  analyseOperatingPoints:analyseOperatingPoints,csvCell:csvCell,toCSV:toCSV,cleanJSON:cleanJSON};
+if(typeof globalThis!=="undefined")globalThis.LAB14=LAB14;
+</script>
+<script>
+"use strict";
+/* ===== LAB 14 UI ===== */
+(function(){
+if(typeof document==="undefined"||!document.getElementById("app"))return;
+var lang="ar";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ar")lang=q;}catch(e){}
+function L(ar,en){return lang==="ar"?ar:en;}
+function $(id){return document.getElementById(id);}
+var FMT_CACHE={};
+function fmt(n,d){if(n===null||n===undefined||!isFinite(n))return"—";
+  if(d===undefined)d=2;
+  var v=Number(n);if(Math.abs(v)<0.5*Math.pow(10,-d))v=0; /* never -0.00 */
+  if(!FMT_CACHE[d])FMT_CACHE[d]=new Intl.NumberFormat("en-US",
+    {minimumFractionDigits:d,maximumFractionDigits:d});
+  return FMT_CACHE[d].format(v);}
+function fmtTorque(n){if(n===null||n===undefined||!isFinite(n))return"—";
+  var a=Math.abs(n);
+  if(a>=1e6)return fmt(n/1e6,2)+" MN·m";
+  if(a>=1e4)return fmt(n/1e3,1)+" kN·m";
+  return fmt(n,0)+" N·m";}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+var FIELDS=[
+ {mod:"load",id:"V",ar:"جهد الخط V_LL",en:"Line voltage V_LL",unit:"V",min:50,max:1000,step:1,def:400},
+ {mod:"load",id:"P",ar:"القدرة الفعالة P",en:"Active power P",unit:"kW",min:1,max:500,step:1,def:100},
+ {mod:"load",id:"pf",ar:"معامل القدرة pf",en:"Power factor pf",unit:"",min:0.5,max:1,step:0.01,def:0.8},
+ {mod:"load",id:"sign",ar:"متأخر / متقدم",en:"Lagging / leading",type:"select",def:"lag",options:[{v:"lag",ar:"متأخر (حثي)",en:"Lagging (inductive)"},{v:"lead",ar:"متقدم (سعوي)",en:"Leading (capacitive)"}]},
+ {mod:"load",id:"conn",ar:"التوصيل",en:"Connection",type:"select",def:"Y",options:[{v:"Y",ar:"نجمة Y",en:"Star Y"},{v:"D",ar:"دلتا Δ",en:"Delta Δ"}]},
+ {mod:"load",id:"f",ar:"التردد",en:"Frequency",type:"select",def:"50",options:[{v:"50",ar:"50 Hz",en:"50 Hz"},{v:"60",ar:"60 Hz",en:"60 Hz"}]},
+ {mod:"load",id:"pfT",ar:"معامل القدرة الهدف",en:"Target power factor",unit:"",min:0.5,max:1,step:0.01,def:0.95},
+ {mod:"xfmr",id:"S",ar:"القدرة المقننة",en:"Rated power",unit:"kVA",min:10,max:5000,step:10,def:500},
+ {mod:"xfmr",id:"V1",ar:"جهد الابتدائي V1 (خط)",en:"Primary voltage V1 (line)",unit:"V",min:100,max:33000,step:100,def:11000},
+ {mod:"xfmr",id:"V2",ar:"جهد الثانوي V2 (خط)",en:"Secondary voltage V2 (line)",unit:"V",min:50,max:1000,step:10,def:400},
+ {mod:"xfmr",id:"pctR",ar:"المقاومة %R",en:"Resistance %R",unit:"%",min:0,max:5,step:0.05,def:1},
+ {mod:"xfmr",id:"pctX",ar:"المفاعلة %X",en:"Reactance %X",unit:"%",min:0,max:15,step:0.1,def:5},
+ {mod:"xfmr",id:"x",ar:"كسر الحمل x",en:"Load fraction x",unit:"pu",min:0,max:1.5,step:0.01,def:0.8},
+ {mod:"xfmr",id:"pf",ar:"معامل قدرة الحمل",en:"Load power factor",unit:"",min:0.5,max:1,step:0.01,def:0.9},
+ {mod:"xfmr",id:"sign",ar:"متأخر / متقدم",en:"Lagging / leading",type:"select",def:"lag",options:[{v:"lag",ar:"متأخر (حثي)",en:"Lagging (inductive)"},{v:"lead",ar:"متقدم (سعوي)",en:"Leading (capacitive)"}]},
+ {mod:"xfmr",id:"Pi",ar:"فقد الحديد Pi",en:"Iron loss Pi",unit:"kW",min:0,max:50,step:0.1,def:1.2},
+ {mod:"xfmr",id:"Pcu",ar:"فقد النحاس عند الحمل الكامل",en:"Full-load copper loss",unit:"kW",min:0,max:50,step:0.1,def:6},
+ {mod:"motor",id:"poles",ar:"عدد الأقطاب",en:"Poles",type:"select",def:"4",options:[{v:"2",ar:"2",en:"2"},{v:"4",ar:"4",en:"4"},{v:"6",ar:"6",en:"6"},{v:"8",ar:"8",en:"8"}]},
+ {mod:"motor",id:"f",ar:"التردد",en:"Frequency",type:"select",def:"50",options:[{v:"50",ar:"50 Hz",en:"50 Hz"},{v:"60",ar:"60 Hz",en:"60 Hz"}]},
+ {mod:"motor",id:"Prated",ar:"القدرة المقننة",en:"Rated power",unit:"kW",min:0.5,max:500,step:0.5,def:75},
+ {mod:"motor",id:"sr",ar:"الانزلاق المقنن s_r",en:"Rated slip s_r",unit:"",min:0.001,max:0.15,step:0.001,def:0.03},
+ {mod:"motor",id:"smax",ar:"انزلاق الانهيار s_max",en:"Breakdown slip s_max",unit:"",min:0.02,max:0.6,step:0.01,def:0.18},
+ {mod:"motor",id:"s",ar:"انزلاق التشغيل s",en:"Operating slip s",unit:"",min:-0.2,max:1.2,step:0.005,def:0.03},
+ {mod:"motor",id:"Pstator",ar:"فقد الستاتور+الحديد (ثابت موسوم)",en:"Stator+iron loss (labelled constant)",unit:"kW",min:0,max:50,step:0.1,def:2.5},
+ {mod:"motor",id:"Pfric",ar:"فقد الاحتكاك/التهوية",en:"Friction/windage loss",unit:"kW",min:0,max:20,step:0.1,def:0.8},
+ {mod:"line",id:"Vs",ar:"جهد الإرسال Vs (خط)",en:"Sending voltage Vs (line)",unit:"kV",min:1,max:400,step:0.5,def:33},
+ {mod:"line",id:"R",ar:"المقاومة R",en:"Resistance R",unit:"Ω/km",min:0,max:2,step:0.01,def:0.25},
+ {mod:"line",id:"X",ar:"المفاعلة X",en:"Reactance X",unit:"Ω/km",min:0,max:2,step:0.01,def:0.35},
+ {mod:"line",id:"len",ar:"طول الخط",en:"Line length",unit:"km",min:0.1,max:300,step:0.5,def:20},
+ {mod:"line",id:"P",ar:"حمل القدرة الفعالة P",en:"Load active power P",unit:"MW",min:0,max:200,step:0.5,def:10},
+ {mod:"line",id:"Q",ar:"حمل القدرة الردية Q (+ متأخر)",en:"Load reactive power Q (+ lag)",unit:"Mvar",min:-100,max:100,step:0.5,def:4},
+ {mod:"fault",id:"Ssc",ar:"قدرة قصر المصدر",en:"Source fault level",unit:"MVA",min:1,max:5000,step:5,def:250},
+ {mod:"fault",id:"Sbase",ar:"قدرة المحوّل (القاعدة)",en:"Transformer rating (base)",unit:"kVA",min:10,max:10000,step:10,def:500},
+ {mod:"fault",id:"pctZ",ar:"معاوقة المحوّل %Z",en:"Transformer impedance %Z",unit:"%",min:0.5,max:20,step:0.1,def:5},
+ {mod:"fault",id:"V2",ar:"الجهد الثانوي (خط)",en:"Secondary voltage (line)",unit:"V",min:50,max:1000,step:10,def:400},
+ {mod:"fault",id:"breaker",ar:"سعة قطع القاطع",en:"Breaker breaking capacity",unit:"kA",min:1,max:200,step:1,def:36}
+];
+var S={};
+FIELDS.forEach(function(f){S[f.mod+"_"+f.id]=f.def;});
+function num(mod,id){return Number(S[mod+"_"+id]);}
+function str(mod,id){return String(S[mod+"_"+id]);}
+
+var LOG=[],prevWarnKeys={},lastWarnLog={};
+function addLog(ar,en){
+  LOG.unshift({ar:ar,en:en,time:new Date().toLocaleTimeString("en-GB")});
+  if(LOG.length>80)LOG.length=80;
+  renderLog();
+}
+function renderLog(){
+  var box=$("eventLog");box.innerHTML="";
+  if(!LOG.length){var d=document.createElement("div");d.textContent=L("لا أحداث بعد.","No events yet.");box.appendChild(d);return;}
+  LOG.forEach(function(e){var d=document.createElement("div");
+    var t=document.createElement("span");t.className="lt";t.textContent=e.time+" ";
+    d.appendChild(t);d.appendChild(document.createTextNode(L(e.ar,e.en)));box.appendChild(d);});
+}
+
+function buildControls(){
+  ["load","xfmr","motor","line","fault"].forEach(function(mod){$("ctl-"+mod).innerHTML="";});
+  FIELDS.forEach(function(f){
+    var key=f.mod+"_"+f.id,wrap=document.createElement("div");wrap.className="ctl";
+    var lab=document.createElement("label");lab.textContent=L(f.ar,f.en)+(f.unit?" ("+f.unit+")":"");
+    wrap.appendChild(lab);
+    if(f.type==="select"){
+      var sel=document.createElement("select");sel.id="in_"+key;lab.htmlFor=sel.id;
+      f.options.forEach(function(o){var op=document.createElement("option");op.value=o.v;op.textContent=L(o.ar,o.en);sel.appendChild(op);});
+      sel.value=String(S[key]);
+      sel.addEventListener("change",function(){S[key]=sel.value;update();});
+      wrap.appendChild(sel);
+    }else{
+      var row=document.createElement("div");row.className="row";
+      var rg=document.createElement("input");rg.type="range";rg.id="rg_"+key;
+      rg.min=f.min;rg.max=f.max;rg.step=f.step;rg.value=S[key];
+      rg.setAttribute("aria-label",L(f.ar,f.en)+(f.unit?" ("+f.unit+")":""));
+      var nb=document.createElement("input");nb.type="number";nb.id="in_"+key;
+      nb.min=f.min;nb.max=f.max;nb.step=f.step;nb.value=S[key];
+      lab.htmlFor=nb.id;
+      function roundStep(v){
+        var r=Math.round((v-f.min)/f.step)*f.step+f.min;
+        var dec=(String(f.step).split(".")[1]||"").length;
+        return Number(r.toFixed(Math.max(dec,6)));}
+      rg.addEventListener("input",function(){S[key]=roundStep(Number(rg.value));nb.value=S[key];update();});
+      nb.addEventListener("input",function(){
+        /* Clearing or partial typing ("-", "1e", ".") must not change state,
+           jump to the minimum, or raise warnings. */
+        var t=String(nb.value).trim();
+        if(!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t))return;
+        var v=Number(t);if(!isFinite(v))return;
+        S[key]=roundStep(clampNum(v,f.min,f.max));rg.value=S[key];update();});
+      nb.addEventListener("change",function(){
+        var t=String(nb.value).trim(),prev=S[key];
+        if(!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)||!isFinite(Number(t))){
+          nb.value=prev;rg.value=prev; /* restore previous, never the default */
+          addLog("قيمة غير صالحة في «"+f.ar+"»: استُعيدت القيمة السابقة "+prev+".",
+                 "Invalid value in \""+f.en+"\": previous value "+prev+" restored.");
+          return;}
+        var v=Number(t),clamped=clampNum(v,f.min,f.max),finalV=roundStep(clamped);
+        S[key]=finalV;nb.value=finalV;rg.value=finalV;
+        if(clamped!==v)addLog("قُصّت قيمة «"+f.ar+"» من "+v+" إلى "+finalV+" (الحدود "+f.min+" … "+f.max+").",
+                 "Value of \""+f.en+"\" was clamped from "+v+" to "+finalV+" (range "+f.min+" … "+f.max+").");
+        update();});
+      row.appendChild(rg);row.appendChild(nb);
+      if(f.unit){var u=document.createElement("span");u.className="unit";u.textContent=f.unit;row.appendChild(u);}
+      wrap.appendChild(row);
+    }
+    $("ctl-"+f.mod).appendChild(wrap);
+  });
+}
+
+var CUR=null;
+function computeAll(){
+  var load=calcLoad({V:num("load","V"),P:num("load","P"),pf:num("load","pf"),sign:str("load","sign"),
+    conn:str("load","conn"),f:num("load","f"),pfT:num("load","pfT")});
+  var xfmr=calcTransformer({S:num("xfmr","S"),V1:num("xfmr","V1"),V2:num("xfmr","V2"),pctR:num("xfmr","pctR"),
+    pctX:num("xfmr","pctX"),x:num("xfmr","x"),pf:num("xfmr","pf"),sign:str("xfmr","sign"),
+    Pi:num("xfmr","Pi"),Pcu:num("xfmr","Pcu")});
+  var motor=calcMotor({poles:num("motor","poles"),f:num("motor","f"),Prated:num("motor","Prated"),
+    sr:num("motor","sr"),smax:num("motor","smax"),s:num("motor","s"),
+    Pstator:num("motor","Pstator"),Pfric:num("motor","Pfric")});
+  var line=calcLine({Vs:num("line","Vs"),R:num("line","R"),X:num("line","X"),len:num("line","len"),
+    P:num("line","P"),Q:num("line","Q")});
+  var fault=calcFault({Ssc:num("fault","Ssc"),Sbase:num("fault","Sbase"),pctZ:num("fault","pctZ"),
+    V2:num("fault","V2"),breaker:num("fault","breaker")});
+  return{load:load,xfmr:xfmr,motor:motor,line:line,fault:fault};
+}
+function modeText(m){
+  return{ generating:L("توليد (s<0)","Generating (s<0)"),synchronous:L("تزامن (s=0، عزم صفر)","Synchronous (s=0, zero torque)"),
+    motoring:L("محرك","Motoring"),standstill:L("توقف (s=1، عزم بدء)","Standstill (s=1, starting torque)"),
+    braking:L("كبح/عكس (s>1)","Braking/plugging (s>1)")}[m]||m;
+}
+function renderTable(id,rows){
+  var box=$(id);box.innerHTML="";
+  var t=document.createElement("table"),thead=document.createElement("thead"),tr=document.createElement("tr");
+  [L("الكمية","Quantity"),L("القيمة","Value")].forEach(function(h){var th=document.createElement("th");th.scope="col";th.textContent=h;tr.appendChild(th);});
+  thead.appendChild(tr);t.appendChild(thead);
+  var tb=document.createElement("tbody");
+  rows.forEach(function(r){var row=document.createElement("tr");
+    var a=document.createElement("td");a.textContent=L(r[0],r[1]);
+    var b=document.createElement("td");b.className="v";b.textContent=r[2];
+    row.appendChild(a);row.appendChild(b);tb.appendChild(row);});
+  t.appendChild(tb);box.appendChild(t);
+}
+function collectWarnings(c){
+  var w=[];
+  if(c.load.qcWarn==="lead")w.push({mod:"load",key:"qc-lead",bad:false,
+    ar:"الحمل متقدم أصلاً: مكثف التصحيح Qc = 0 (إضافة سعة تزيد التقدّم).",
+    en:"Load is already leading: correction capacitor Qc = 0 (adding capacitance worsens leading)."});
+  if(c.load.qcWarn==="target")w.push({mod:"load",key:"qc-target",bad:false,
+    ar:"معامل القدرة الهدف لا يتجاوز الحالي: Qc = 0، لا حاجة لمكثفات.",
+    en:"Target power factor does not exceed current: Qc = 0, no capacitors needed."});
+  if(num("xfmr","Pi")===0&&num("xfmr","Pcu")===0)w.push({mod:"xfmr",key:"xfmr-noloss",bad:false,
+    ar:"فقد الحديد والنحاس كلاهما صفر: نموذج بلا خسائر، الكفاءة 100٪ عند أي حمل x>0 وغير معرّفة عند x=0 (0/0)، ولا حمل أقصى كفاءة ذا معنى.",
+    en:"Iron and copper losses are both zero: a lossless model — efficiency is 100% for any x>0, undefined at x=0 (0/0), with no meaningful maximum-efficiency load."});
+  else if(num("xfmr","Pi")===0)w.push({mod:"xfmr",key:"xfmr-pi0",bad:false,
+    ar:"فقد الحديد صفر وحده: حمل أقصى كفاءة x_ηmax=0، والكفاءة تنخفض مع الحمل من حدّها عند الحمل الخفيف؛ عند x=0 الكفاءة غير معرّفة (0/0).",
+    en:"Iron loss alone is zero: maximum-efficiency load x_ηmax=0 and efficiency falls with load from its light-load limit; at x=0 efficiency is undefined (0/0)."});
+  else if(c.xfmr.xMaxEff===null)w.push({mod:"xfmr",key:"xmax-null",bad:false,
+    ar:"فقد النحاس صفر (وفقد الحديد موجود): الكفاءة ترتفع مع الحمل بلا حمل أقصى كفاءة منتهٍ √(Pi/Pcu).",
+    en:"Copper loss is zero (iron loss present): efficiency rises with load with no finite maximum-efficiency load √(Pi/Pcu)."});
+  if(num("xfmr","pctR")===0&&num("xfmr","pctX")===0)w.push({mod:"xfmr",key:"xfmr-z0",bad:true,
+    ar:"%R=%X=0: معاوقة المحوّل صفر، فيكون تيار القصر الثانوي غير منتهٍ نظرياً في هذا النموذج (يُعرض —) وتنظيم الجهد صفر. محوّل حقيقي له معاوقة دائماً.",
+    en:"%R=%X=0: transformer impedance is zero, so secondary short-circuit current is theoretically infinite in this model (shown as —) and regulation is zero. A real transformer always has impedance."});
+  if(c.xfmr.VR<0)w.push({mod:"xfmr",key:"xfmr-vrise",bad:false,ok:true,
+    ar:"تنظيم جهد سالب: جهد الثانوي تحت الحمل أعلى من جهد اللاحمل (ارتفاع جهد)، وهو متوقع مع معامل قدرة متقدم.",
+    en:"Negative voltage regulation: loaded secondary voltage is above no-load voltage (voltage rise), expected with leading power factor."});
+  else if(c.xfmr.xMaxEff>1.5)w.push({mod:"xfmr",key:"xmax-high",bad:false,
+    ar:"حمل أقصى كفاءة أكبر من 1.5 pu — خارج مدى المنحنى والتشغيل المعتاد.",
+    en:"Maximum-efficiency load exceeds 1.5 pu — outside the chart and normal operation."});
+  if(num("xfmr","x")>1)w.push({mod:"xfmr",key:"xfmr-over",bad:false,
+    ar:"المحوّل فوق حمله المقنن (x>1): تحقق حرارياً قبل أي تشغيل حقيقي.",
+    en:"Transformer above rated load (x>1): verify thermally before any real operation."});
+  if(c.motor.unstable)w.push({mod:"motor",key:"motor-unstable",bad:true,
+    ar:"منطقة غير مستقرة: انزلاق التشغيل أكبر من انزلاق الانهيار s_max — العزم يتناقص مع زيادة الانزلاق.",
+    en:"Unstable region: operating slip exceeds breakdown slip s_max — torque falls as slip rises."});
+  if(c.motor.mode==="generating")w.push({mod:"motor",key:"motor-gen",bad:false,
+    ar:"وضع توليد (s<0): القدرات بإشارات معكوسة، ولا تُعرض كفاءة محرك.",
+    en:"Generating mode (s<0): powers carry reversed signs; motoring efficiency is not shown."});
+  if(c.motor.mode==="braking")w.push({mod:"motor",key:"motor-brake",bad:false,
+    ar:"وضع كبح/عكس (s>1): تيارات وحرارة عالية عملياً؛ النموذج تعليمي فقط.",
+    en:"Braking/plugging mode (s>1): high currents and heating in practice; teaching model only."});
+  if(num("motor","sr")>=num("motor","smax"))w.push({mod:"motor",key:"motor-nameplate",bad:true,
+    ar:"لوحة اسم غير متسقة: الانزلاق المقنن s_r أكبر من أو يساوي انزلاق الانهيار s_max — محرك حقيقي يعمل مقنناً قبل الانهيار بكثير.",
+    en:"Inconsistent nameplate: rated slip s_r is at or beyond breakdown slip s_max — a real motor runs rated well before breakdown."});
+  if(c.motor.unstableGen)w.push({mod:"motor",key:"motor-gen-unstable",bad:true,
+    ar:"توليد غير مستقر: الانزلاق أبعد من −s_max، تجاوزتَ عزم الانهيار التوليدي والعزم يتناقص مع زيادة السرعة.",
+    en:"Unstable generating: slip is beyond −s_max — past generating breakdown torque, torque falls as speed rises."});
+  if(c.motor.mode==="motoring"&&(c.motor.Pin>1.5*(num("motor","Prated")+num("motor","Pstator"))||c.motor.Te>1.5*c.motor.Tr))
+    w.push({mod:"motor",key:"motor-thermal",bad:false,
+    ar:"حمل زائد حراري: قدرة الدخل أو العزم يتجاوز المقنن بكثير (أكثر من 1.5× تقريباً) — تشغيل حقيقي بهذا الحمل يسخّن المحرك وقد يحرقه.",
+    en:"Thermal overload: input power or torque far exceeds rated (roughly over 1.5×) — real operation at this load would overheat and may burn the motor."});
+  if(c.motor.mode==="motoring"&&c.motor.eta===null)w.push({mod:"motor",key:"motor-eta-null",bad:false,
+    ar:"كفاءة المحرك غير معرّفة هنا رغم وضع المحرك: قدرة العمود Pout ≤ 0 (الاحتكاك يبتلع القدرة الميكانيكية) أو Pin ≤ 0، فلا نسبة كفاءة ذات معنى.",
+    en:"Motor efficiency is undefined here despite motoring mode: shaft power Pout ≤ 0 (friction swallows the mechanical power) or Pin ≤ 0, so no meaningful efficiency ratio exists."});
+  if(num("line","len")>100)w.push({mod:"line",key:"line-long",bad:false,
+    ar:"طول الخط أكبر من 100 km: سعة الخط (الشحن) تصبح جوهرية في الواقع وهي خارج هذا النموذج (R–X فقط)، فالنتائج تقريبية جداً.",
+    en:"Line length over 100 km: line capacitance (charging) becomes substantial in reality and is outside this model (R–X only), so results are very approximate."});
+  if(!c.line.valid)w.push({mod:"line",key:"line-collapse",bad:true,
+    ar:"انهيار جهد: لا يوجد حل حقيقي لجهد الاستقبال عند هذا الحمل/المعاوقة (مميّز سالب). لا أرقام وهمية.",
+    en:"Voltage collapse: no real receiving-end solution at this load/impedance (negative discriminant). No invented numbers."});
+  else if(c.line.puWarn)w.push({mod:"line",key:"line-pu",bad:false,
+    ar:"جهد الاستقبال خارج نطاق 0.9–1.1 pu.",
+    en:"Receiving voltage outside the 0.9–1.1 pu band."});
+  if(c.fault.marginal)w.push({mod:"fault",key:"fault-marginal",bad:false,
+    ar:"هامش القاطع صفر تماماً: حدّي وغير كافٍ عملياً — أي زيادة بسيطة في تيار القصر تتجاوز سعة القطع، ولا هامش أمان.",
+    en:"Breaker margin is exactly zero: marginal and practically inadequate — any small rise in fault current exceeds breaking capacity, with no safety margin."});
+  else if(!c.fault.ok)w.push({mod:"fault",key:"fault-breaker",bad:true,
+    ar:"القاطع غير كافٍ: سعة قطعه أقل من تيار القصر المحسوب عند القضبان.",
+    en:"Breaker inadequate: its breaking capacity is below the computed busbar fault current."});
+  else w.push({mod:"fault",key:"fault-ok",bad:false,ok:true,
+    ar:"القاطع كافٍ بهامش موجب عند هذه المدخلات. تنبيه اتجاه التقريب: جمع المقادير يقلّل Isc عن الحل الطوري (غير متحفظ)، فالهامش الحقيقي أصغر.",
+    en:"Breaker adequate with positive margin at these inputs. Approximation direction: magnitude sum underestimates Isc versus the phasor solution (non-conservative), so the real margin is smaller."});
+  return w;
+}
+function renderWarnings(w){
+  ["load","xfmr","motor","line","fault"].forEach(function(mod){
+    var box=$("warn-"+mod);box.innerHTML="";
+    w.filter(function(x){return x.mod===mod;}).forEach(function(x){
+      var d=document.createElement("div");d.className="warn"+(x.bad?" bad":(x.ok?" ok":""));
+      d.textContent=L(x.ar,x.en);box.appendChild(d);});
+  });
+  var now={},nowMs=Date.now();
+  function logWarn(key,ar,en){
+    if(lastWarnLog[key]&&nowMs-lastWarnLog[key]<5000)return; /* anti-flood cooldown */
+    lastWarnLog[key]=nowMs;addLog(ar,en);}
+  w.forEach(function(x){now[x.key]=x;
+    if(!prevWarnKeys[x.key]&&!x.ok)logWarn(x.key,"تحذير: "+x.ar,"Warning: "+x.en);});
+  Object.keys(prevWarnKeys).forEach(function(k){
+    if(!now[k]&&!prevWarnKeys[k].ok)
+      logWarn(k+":cleared","زال التحذير: "+prevWarnKeys[k].ar,"Warning cleared: "+prevWarnKeys[k].en);});
+  prevWarnKeys=now;
+}
+function renderKPIs(c){
+  var motorEtaTxt=c.motor.eta!==null?fmt(c.motor.eta*100,1)+" %"
+    :(c.motor.mode==="motoring"?L("— (Pout≤0)","— (Pout≤0)"):modeText(c.motor.mode));
+  var kpis=[
+    ["تيار الخط (الحمل)","Line current (load)",fmt(c.load.I,1),"A",""],
+    ["القدرة الردية Q","Reactive power Q",fmt(c.load.Q,1),"kvar",""],
+    ["مكثف التصحيح Qc","Correction capacitor Qc",fmt(c.load.Qc,1),"kvar",""],
+    ["التيار بعد التصحيح","Current after correction",fmt(c.load.I2,1),"A",""],
+    ["تنظيم جهد المحوّل","Transformer regulation",fmt(c.xfmr.VR,2),"%",Math.abs(c.xfmr.VR)>10?"warn":""],
+    ["كفاءة المحوّل","Transformer efficiency",c.xfmr.eta===null?"—":fmt(c.xfmr.eta*100,2),"%",
+      num("xfmr","x")>1.25?"bad":(num("xfmr","x")>1?"warn":"")],
+    ["سرعة المحرك","Motor speed",fmt(c.motor.nr,0),"rpm",c.motor.unstable||c.motor.unstableGen?"bad":""],
+    ["عزم التشغيل","Operating torque",fmtTorque(c.motor.Te),"",
+      (c.motor.unstable||c.motor.unstableGen)?"bad":(c.motor.mode==="motoring"&&c.motor.Te>1.5*c.motor.Tr?"warn":"")],
+    ["كفاءة/وضع المحرك","Motor eff./mode",motorEtaTxt,"",
+      (c.motor.unstable||c.motor.unstableGen)?"bad":(c.motor.eta===null&&c.motor.mode==="motoring"?"warn":"")],
+    ["جهد الاستقبال","Receiving voltage",c.line.valid?fmt(c.line.pu,3):"—","pu",
+      !c.line.valid?"bad":(c.line.puWarn?"warn":"")],
+    ["خسائر الخط","Line losses",c.line.valid?fmt(c.line.losses,3):"—","MW",!c.line.valid?"bad":""],
+    ["تيار القصر Isc","Fault current Isc",fmt(c.fault.IscKA,2),"kA",
+      c.fault.marginal?"warn":(!c.fault.ok?"bad":"")]
+  ];
+  var box=$("kpis");box.innerHTML="";
+  kpis.forEach(function(k){var d=document.createElement("div");d.className="kpi"+(k[4]?" "+k[4]:"");
+    var a=document.createElement("div");a.className="kl";a.textContent=L(k[0],k[1]);
+    var b=document.createElement("div");b.className="kv";b.textContent=k[2];
+    var u=document.createElement("div");u.className="ku";u.textContent=k[3];
+    d.appendChild(a);d.appendChild(b);d.appendChild(u);box.appendChild(d);});
+}
+function renderResults(c){
+  renderTable("res-load",[
+    ["القدرة الظاهرة S","Apparent power S",fmt(c.load.S,2)+" kVA"],
+    ["القدرة الردية Q (+ متأخر)","Reactive power Q (+ lag)",fmt(c.load.Q,2)+" kvar"],
+    ["تيار الخط I_line","Line current I_line",fmt(c.load.I,2)+" A"],
+    ["جهد الطور V_ph","Phase voltage V_ph",fmt(c.load.Vph,1)+" V"],
+    ["تيار الطور I_ph","Phase current I_ph",fmt(c.load.Iph,2)+" A"],
+    ["معاوقة الطور |Z_ph| ∠","Phase impedance |Z_ph| ∠",fmt(c.load.Z,3)+" Ω ∠ "+fmt(c.load.zAng,1)+"°"],
+    ["زاوية معامل القدرة θ","Power-factor angle θ",fmt(c.load.thetaDeg,2)+"°"],
+    ["مكثف التصحيح Qc","Correction capacitor Qc",fmt(c.load.Qc,2)+" kvar"],
+    ["سعة كل طور C (توصيل بنك المكثفات: "+(str("load","conn")==="D"?"Δ دلتا":"Y نجمة")+")",
+     "Capacitance per phase C (capacitor bank connection: "+(str("load","conn")==="D"?"Δ delta":"Y star")+")",
+     fmt(c.load.CmicroF,1)+" µF"],
+    ["Q بعد التصحيح","Q after correction",fmt(c.load.Q2,2)+" kvar"],
+    ["معامل القدرة بعد التصحيح","Power factor after correction",fmt(c.load.pf2,3)],
+    ["التيار بعد التصحيح","Current after correction",fmt(c.load.I2,2)+" A"],
+    ["نسبة خسائر I²R (جديد/قديم)","I²R loss ratio (new/old)",fmt(c.load.lossRatio,3)]
+  ]);
+  renderTable("res-xfmr",[
+    ["تنظيم الجهد VR (دقيق بالطور)","Voltage regulation VR (exact phasor)",fmt(c.xfmr.VR,3)+" %"],
+    ["قدرة الخرج Pout","Output power Pout",fmt(c.xfmr.Pout,2)+" kW"],
+    ["مجموع الخسائر","Total losses",fmt(c.xfmr.losses,3)+" kW"],
+    ["الكفاءة η","Efficiency η",c.xfmr.eta===null?L("— غير معرّفة (0/0 عند x=0 بلا خسائر)","— undefined (0/0 at x=0, no losses)"):fmt(c.xfmr.eta*100,3)+" %"],
+    ["كسر حمل أقصى كفاءة","Max-efficiency load fraction",c.xfmr.xMaxEff===null?"—":fmt(c.xfmr.xMaxEff,3)+" pu"],
+    ["تيار ابتدائي مقنن","Rated primary current",fmt(c.xfmr.I1r,2)+" A"],
+    ["تيار ثانوي مقنن","Rated secondary current",fmt(c.xfmr.I2r,1)+" A"],
+    ["تيار قصر ثانوي تقريبي (مصدر صلب)","Approx. secondary Isc (stiff source)",c.xfmr.Isc===null?"—":fmt(c.xfmr.Isc/1000,2)+" kA"]
+  ]);
+  renderTable("res-motor",[
+    ["سرعة التزامن ns","Synchronous speed ns",fmt(c.motor.ns,0)+" rpm"],
+    ["سرعة الدوّار nr","Rotor speed nr",fmt(c.motor.nr,1)+" rpm"],
+    ["تردد الدوّار fr","Rotor frequency fr",fmt(c.motor.fr,2)+" Hz"],
+    ["العزم المقنن T_r","Rated torque T_r",fmt(c.motor.Tr,1)+" N·m"],
+    ["عزم الانهيار Tmax (كلوس)","Breakdown torque Tmax (Kloss)",fmt(c.motor.Tmax,1)+" N·m"],
+    ["عزم التشغيل T_e","Operating torque T_e",fmt(c.motor.Te,1)+" N·m"],
+    ["عزم البدء (s=1)","Starting torque (s=1)",fmt(c.motor.Tstart,1)+" N·m"],
+    ["قدرة الثغرة الهوائية Pag","Air-gap power Pag",fmt(c.motor.Pag,2)+" kW"],
+    ["القدرة الميكانيكية Pm","Mechanical power Pm",fmt(c.motor.Pm,2)+" kW"],
+    ["فقد نحاس الدوّار","Rotor copper loss",fmt(c.motor.Pcu2,2)+" kW"],
+    ["قدرة الخرج على العمود","Shaft output power",fmt(c.motor.Pout,2)+" kW"],
+    ["قدرة الدخل Pin","Input power Pin",fmt(c.motor.Pin,2)+" kW"],
+    ["الوضع","Mode",modeText(c.motor.mode)],
+    ["الكفاءة η (وضع محرك فقط)","Efficiency η (motoring only)",
+     c.motor.eta!==null?fmt(c.motor.eta*100,2)+" %"
+     :(c.motor.mode==="motoring"?L("— غير معرّفة: Pout≤0 أو Pin≤0","— undefined: Pout≤0 or Pin≤0")
+       :L("— لا تُعرض خارج وضع المحرك","— not shown outside motoring"))]
+  ]);
+  if(c.line.valid){
+    renderTable("res-line",[
+      ["مقاومة الخط الكلية R","Total line resistance R",fmt(c.line.Rt,2)+" Ω"],
+      ["مفاعلة الخط الكلية X","Total line reactance X",fmt(c.line.Xt,2)+" Ω"],
+      ["جهد الاستقبال Vr (خط)","Receiving voltage Vr (line)",fmt(c.line.VrLL,3)+" kV"],
+      ["جهد الاستقبال pu","Receiving voltage pu",fmt(c.line.pu,4)+" pu"],
+      ["تيار الخط I","Line current I",fmt(c.line.I,1)+" A"],
+      ["خسائر الخط 3I²R","Line losses 3I²R",fmt(c.line.losses,4)+" MW"],
+      ["زاوية القدرة δ","Power angle δ",fmt(c.line.delta,2)+"°"],
+      ["هبوط الجهد","Voltage drop",fmt(c.line.drop,2)+" %"],
+      ["كفاءة النقل","Transmission efficiency",c.line.eff===null?"—":fmt(c.line.eff*100,2)+" %"]
+    ]);
+  }else{
+    renderTable("res-line",[
+      ["الحالة","State",L("انهيار جهد — لا حل حقيقي","Voltage collapse — no real solution")],
+      ["مقاومة الخط الكلية R","Total line resistance R",fmt(c.line.Rt,2)+" Ω"],
+      ["مفاعلة الخط الكلية X","Total line reactance X",fmt(c.line.Xt,2)+" Ω"]
+    ]);
+  }
+  renderTable("res-fault",[
+    ["معاوقة المصدر Z_src (قاعدة المحوّل)","Source impedance Z_src (xfmr base)",fmt(c.fault.Zsrc,4)+" pu"],
+    ["المعاوقة الكلية Z_tot (جمع مقادير)","Total impedance Z_tot (magnitude sum)",fmt(c.fault.Ztot,4)+" pu"],
+    ["تيار ثانوي مقنن","Rated secondary current",fmt(c.fault.I2r,1)+" A"],
+    ["تيار القصر عند القضبان Isc","Busbar fault current Isc",fmt(c.fault.IscKA,2)+" kA"],
+    ["قدرة القصر عند القضبان","Busbar fault level",fmt(c.fault.SscBus,2)+" MVA"],
+    ["هامش القاطع","Breaker margin",fmt(c.fault.margin,2)+" kA"],
+    ["حكم القاطع","Breaker verdict",c.fault.marginal?L("حدّي — هامش صفر، غير كافٍ عملياً","Marginal — zero margin, practically inadequate")
+      :(c.fault.ok?L("كافٍ","Adequate"):L("غير كافٍ","Inadequate"))]
+  ]);
+}
+
+/* ===== Canvas plots (logical LTR) ===== */
+function ctx2d(id){
+  var cv=$(id),dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=cv.clientWidth||640,h=Math.round(w*(440/640));
+  if(id==="cvPhasor")h=Math.round(w*(520/640));
+  /* Only reallocate the backing store when size actually changes. */
+  if(cv._lw!==w||cv._lh!==h||cv._ldpr!==dpr){
+    cv._lw=w;cv._lh=h;cv._ldpr=dpr;
+    cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+"px";}
+  var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,w,h);g.textAlign="left";g.textBaseline="alphabetic";
+  return{g:g,w:w,h:h};
+}
+function arrow(g,x1,y1,x2,y2,color,label){
+  g.strokeStyle=color;g.fillStyle=color;g.lineWidth=2.4;
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);
+  g.beginPath();g.moveTo(x2,y2);
+  g.lineTo(x2-11*Math.cos(a-0.42),y2-11*Math.sin(a-0.42));
+  g.lineTo(x2-11*Math.cos(a+0.42),y2-11*Math.sin(a+0.42));
+  g.closePath();g.fill();
+  g.font="700 14px system-ui";g.fillText(label,x2+8*Math.cos(a),y2+8*Math.sin(a)+4);
+}
+var phasorAngle=0.6,phasorVisible=true;
+function drawPhasor(){
+  if(!CUR)return;
+  var o=ctx2d("cvPhasor"),g=o.g,cx=o.w/2,cy=o.h/2,R=Math.min(o.w,o.h)*0.36;
+  g.strokeStyle="rgba(56,225,255,.25)";g.lineWidth=1;
+  g.beginPath();g.arc(cx,cy,R,0,6.283);g.stroke();
+  g.beginPath();g.moveTo(cx-R-16,cy);g.lineTo(cx+R+16,cy);g.moveTo(cx,cy-R-16);g.lineTo(cx,cy+R+16);g.stroke();
+  var theta=Math.acos(clampNum(num("load","pf"),0.05,1))*(str("load","sign")==="lead"?1:-1);
+  var vCol=["#34ffb2","#38e1ff","#8a7dff"],iCol=["#ffd166","#ff5ea8","#ff9f6e"];
+  for(var k=0;k<3;k++){
+    var av=phasorAngle-k*2*Math.PI/3,ai=av+theta;
+    arrow(g,cx,cy,cx+R*Math.cos(av),cy-R*Math.sin(av),vCol[k],["Va","Vb","Vc"][k]);
+    arrow(g,cx,cy,cx+R*0.66*Math.cos(ai),cy-R*0.66*Math.sin(ai),iCol[k],["Ia","Ib","Ic"][k]);
+  }
+  g.fillStyle="#c9f6ff";g.font="700 13px system-ui";
+  g.fillText("θ = "+fmt(CUR.load.thetaDeg,1)+"° "+
+    (str("load","sign")==="lead"?L("متقدم","lead"):L("متأخر","lag"))+
+    " · I = "+fmt(CUR.load.I,1)+" A",14,22);
+}
+var PLOT_TOP=38,PLOT_BOT=46;
+function axes(g,pad,w,h,xlab,ylab){
+  g.strokeStyle="rgba(157,184,216,.6)";g.lineWidth=1;
+  g.beginPath();g.moveTo(pad,PLOT_TOP);g.lineTo(pad,h-PLOT_BOT);g.lineTo(w-12,h-PLOT_BOT);g.stroke();
+  g.fillStyle="#9db8d8";g.font="12px system-ui";g.textAlign="left";
+  g.fillText(ylab,8,20); /* top-left, clear of axis tick values below PLOT_TOP */
+  g.textAlign="right";g.fillText(xlab,w-12,h-10);g.textAlign="left";
+}
+function tickY(g,text,pad,y){
+  g.fillStyle="#9db8d8";g.font="11px system-ui";g.textAlign="right";
+  g.fillText(text,pad-6,y+4);g.textAlign="left";}
+function clampedLabel(g,text,x,y,w,color){
+  g.font="700 12px system-ui";
+  var tw=g.measureText(text).width;
+  var lx=Math.max(4,Math.min(x,w-tw-6));
+  g.fillStyle="rgba(4,10,26,.78)";g.fillRect(lx-3,y-13,tw+6,17);
+  g.fillStyle=color;g.fillText(text,lx,y);}
+function drawTorque(){
+  if(!CUR)return;
+  var o=ctx2d("cvTorque"),g=o.g,pad=66,w=o.w,h=o.h;
+  var smin=-0.2,smaxX=1.2,pts=[],tmin=0,tmax=0,i,s,t;
+  for(i=0;i<=280;i++){s=smin+(smaxX-smin)*i/280;t=klossTorque(CUR.motor.Tmax,s,num("motor","smax"));
+    pts.push([s,t]);tmin=Math.min(tmin,t);tmax=Math.max(tmax,t);}
+  if(tmax-tmin<1){tmax+=1;tmin-=1;}
+  var X=function(v){return pad+(v-smin)/(smaxX-smin)*(w-pad-16);};
+  var Y=function(v){return PLOT_TOP+(tmax-v)/(tmax-tmin)*(h-PLOT_BOT-PLOT_TOP);};
+  axes(g,pad,w,h,L("الانزلاق s","slip s"),"T [N·m]");
+  g.strokeStyle="rgba(255,209,102,.7)";g.setLineDash([5,5]);
+  g.beginPath();g.moveTo(X(num("motor","smax")),PLOT_TOP);g.lineTo(X(num("motor","smax")),h-PLOT_BOT);g.stroke();
+  g.beginPath();g.moveTo(pad,Y(0));g.lineTo(w-16,Y(0));g.stroke();g.setLineDash([]);
+  g.strokeStyle="#34ffb2";g.lineWidth=2.6;g.beginPath();
+  pts.forEach(function(p,j){if(j===0)g.moveTo(X(p[0]),Y(p[1]));else g.lineTo(X(p[0]),Y(p[1]));});
+  g.stroke();
+  g.fillStyle="#ff5ea8";g.beginPath();g.arc(X(num("motor","s")),Y(CUR.motor.Te),6,0,6.283);g.fill();
+  g.fillStyle="#eaf4ff";g.font="700 13px system-ui";
+  g.fillText("s="+fmt(num("motor","s"),3)+" · T="+fmtTorque(CUR.motor.Te),pad+8,20);
+  clampedLabel(g,"s_max",X(num("motor","smax"))+4,h-PLOT_BOT-8,w,"#ffd166");
+  g.fillStyle="#9db8d8";g.font="11px system-ui";
+  [-0.2,0,0.5,1,1.2].forEach(function(v){g.fillText(String(v),X(v)-8,h-PLOT_BOT+16);});
+  tickY(g,fmtTorque(tmax),pad,Y(tmax));tickY(g,fmtTorque(tmin),pad,Y(tmin));
+}
+function drawEff(){
+  if(!CUR)return;
+  var o=ctx2d("cvEff"),g=o.g,pad=58,w=o.w,h=o.h;
+  var xmin=0.05,xmax=1.5,pts=[],emin=100,emax=0,i,x,e;
+  for(i=0;i<=145;i++){x=xmin+(xmax-xmin)*i/145;
+    var ee=xfmrEta(num("xfmr","S"),x,num("xfmr","pf"),num("xfmr","Pi"),num("xfmr","Pcu")).eta;
+    e=(ee===null)?null:ee*100;
+    pts.push([x,e]);if(e!==null){emin=Math.min(emin,e);emax=Math.max(emax,e);}}
+  var opEta=(CUR.xfmr.eta===null)?null:CUR.xfmr.eta*100;
+  if(opEta!==null){emin=Math.min(emin,opEta);emax=Math.max(emax,opEta);}
+  if(emax<=0&&emin>=100){emin=0;emax=100;}
+  emin=Math.max(0,Math.floor(emin-2));emax=Math.min(100,Math.ceil(emax+1));
+  if(emax-emin<5)emin=Math.max(0,emax-5); /* axis never exceeds 100% */
+  var X=function(v){return pad+(v-xmin)/(xmax-xmin)*(w-pad-16);};
+  var Y=function(v){return PLOT_TOP+(emax-v)/(emax-emin)*(h-PLOT_BOT-PLOT_TOP);};
+  axes(g,pad,w,h,L("كسر الحمل x [pu]","load x [pu]"),"η [%]");
+  if(CUR.xfmr.xMaxEff!==null&&CUR.xfmr.xMaxEff>=xmin&&CUR.xfmr.xMaxEff<=xmax){
+    g.strokeStyle="rgba(255,209,102,.7)";g.setLineDash([5,5]);
+    g.beginPath();g.moveTo(X(CUR.xfmr.xMaxEff),PLOT_TOP);g.lineTo(X(CUR.xfmr.xMaxEff),h-PLOT_BOT);g.stroke();g.setLineDash([]);}
+  g.strokeStyle="#38e1ff";g.lineWidth=2.6;g.beginPath();
+  var started=false;
+  pts.forEach(function(p){if(p[1]===null){started=false;return;}
+    if(!started){g.moveTo(X(p[0]),Y(p[1]));started=true;}else g.lineTo(X(p[0]),Y(p[1]));});
+  g.stroke();
+  var xop=num("xfmr","x"),cxv=clampNum(xop,xmin,xmax);
+  if(opEta!==null){
+    g.fillStyle="#ff5ea8";g.beginPath();g.arc(X(cxv),Y(opEta),6,0,6.283);g.fill();
+    if(xop<xmin){ /* operating point pinned at left edge with an explicit note */
+      g.strokeStyle="#ff5ea8";g.lineWidth=2;g.beginPath();
+      g.moveTo(X(cxv)-14,Y(opEta));g.lineTo(X(cxv)-4,Y(opEta));g.stroke();
+      clampedLabel(g,L("x<0.05 خارج المدى ←","← x<0.05 off scale"),X(cxv)+10,Y(opEta)+4,w,"#ff9ecb");}
+  }
+  g.fillStyle="#eaf4ff";g.font="700 13px system-ui";
+  g.fillText("x="+fmt(xop,2)+" · η="+(opEta===null?L("غير معرّفة","undefined"):fmt(opEta,2)+"%"),pad+8,20);
+  if(CUR.xfmr.xMaxEff!==null&&CUR.xfmr.xMaxEff>=xmin&&CUR.xfmr.xMaxEff<=xmax)
+    clampedLabel(g,"x_ηmax",X(CUR.xfmr.xMaxEff)+4,h-PLOT_BOT-8,w,"#ffd166");
+  g.fillStyle="#9db8d8";g.font="11px system-ui";
+  [0.05,0.5,1,1.5].forEach(function(v){
+    var tx=Math.min(X(v)-10,w-34);g.fillText(String(v),tx,h-PLOT_BOT+16);});
+  tickY(g,fmt(emax,0),pad,Y(emax));tickY(g,fmt(emin,0),pad,Y(emin));
+}
+function drawLine(){
+  if(!CUR)return;
+  var o=ctx2d("cvLine"),g=o.g,pad=58,w=o.w,h=o.h;
+  var ymax=1.25,X=function(i){return pad+70+i*Math.max(90,(w-pad-170));},
+      Y=function(v){return PLOT_TOP+(ymax-v)/ymax*(h-PLOT_BOT-PLOT_TOP);};
+  axes(g,pad,w,h,"Vs / Vr","pu");
+  [0,0.5,0.9,1,1.1].forEach(function(v){tickY(g,fmt(v,1),pad,Y(v));
+    g.strokeStyle="rgba(157,184,216,.18)";g.beginPath();g.moveTo(pad,Y(v));g.lineTo(w-16,Y(v));g.stroke();});
+  function bar(i,val,color,label){
+    var bw=Math.min(90,Math.max(52,w*0.2)),x=Math.max(pad+4,Math.min(X(i)-bw/2,w-bw-8));
+    var clipped=val>ymax,top=Y(Math.min(val,ymax));
+    g.fillStyle=color;g.fillRect(x,top,bw,Y(0)-top);
+    if(clipped){ /* visible clip marker instead of silent saturation */
+      g.strokeStyle="#ffd166";g.lineWidth=3;g.beginPath();
+      for(var zz=0;zz<4;zz++){g.moveTo(x+zz*bw/4,top+10);g.lineTo(x+(zz+0.5)*bw/4,top+2);
+        g.lineTo(x+(zz+1)*bw/4,top+10);}
+      g.stroke();
+      clampedLabel(g,"▲ "+L("مقصوص","clipped"),x,top+28,w,"#ffd166");}
+    g.fillStyle="#eaf4ff";g.font="700 14px system-ui";g.textAlign="center";
+    g.fillText(label,x+bw/2,clipped?top+48:Math.max(PLOT_TOP-6,top-8));
+    g.fillText(fmt(val,3)+" pu",x+bw/2,Y(0)+20);g.textAlign="left";}
+  bar(0,1,"rgba(56,225,255,.75)","Vs");
+  if(CUR.line.valid){bar(1,CUR.line.pu,CUR.line.puWarn?"rgba(255,209,102,.85)":"rgba(52,255,178,.8)","Vr");}
+  /* Acceptance band drawn over the bars so it is never covered. */
+  g.fillStyle="rgba(52,255,178,.16)";
+  g.fillRect(pad,Y(1.1),w-pad-16,Y(0.9)-Y(1.1));
+  g.strokeStyle="rgba(52,255,178,.65)";g.lineWidth=1.4;
+  g.beginPath();g.moveTo(pad,Y(1.1));g.lineTo(w-16,Y(1.1));
+  g.moveTo(pad,Y(0.9));g.lineTo(w-16,Y(0.9));g.stroke();
+  clampedLabel(g,"0.9–1.1 pu",w-96,Y(1.1)+16,w,"#9dffd9");
+  if(!CUR.line.valid){
+    var msg="✕ "+L("انهيار جهد","VOLTAGE COLLAPSE"),fs=20;
+    g.textAlign="center";
+    do{g.font="900 "+fs+"px system-ui";fs-=2;}while(g.measureText(msg).width>w-28&&fs>=10);
+    g.fillStyle="#ff6b6b";g.fillText(msg,w/2,h/2);g.textAlign="left";}
+}
+function drawAll(){drawPhasor();drawTorque();drawEff();drawLine();}
+
+/* ===== Export / Import ===== */
+function download(name,text,type){
+  var blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+var MODEL_LIMITS=[
+ "Balanced sinusoidal steady state only; no harmonics, unbalance or transients.",
+ "Motor: Kloss formula is a teaching approximation (stator resistance and slip-dependent parameters ignored); T_r=(P_rated+P_fric)/omega_r,rated.",
+ "Transmission line: series R-X only, no line capacitance (no pi model); approximate for short/medium lines, capacitance substantial beyond ~100 km.",
+ "Short-circuit: magnitude-sum approximation underestimates Isc versus the phasor solution (non-conservative); not a certified protection study.",
+ "Transformer secondary Isc assumes a stiff source; synthetic samples are labelled and no value is a real measurement."];
+var EXPORT_UNITS={load:"S/Q/Qc in kVA/kvar, I in A, V in V, Z in ohm, CmicroF in uF, angles in deg",
+  transformer:"VR in %, eta as ratio 0-1, currents in A, losses/Pout in kW, x and xMaxEff in pu",
+  motor:"speeds in rpm, torques in N·m, powers in kW, eta as ratio 0-1 or null, slips dimensionless",
+  line:"VrLL in kV, pu relative to Vs, I in A, losses in MW, delta in deg, eff as ratio 0-1 or null",
+  fault:"impedances in pu on transformer base, Isc in A, IscKA/margin in kA, SscBus in MVA",
+  import_rows:"P_kW in kW, V_LL in V, S_kVA in kVA, Q_kvar/Qc in kvar, I_A in A, pf dimensionless"};
+function validityMap(){
+  var c=CUR;
+  return{load:true,transformer:true,transformer_eta:c.xfmr.eta!==null,
+    transformer_x_max_eff:c.xfmr.xMaxEff!==null,
+    transformer_Isc_secondary:c.xfmr.Isc!==null,motor:true,motor_eta:c.motor.eta!==null,
+    line:c.line.valid,fault:true};}
+function inputsObj(){var o={};FIELDS.forEach(function(f){o[f.mod+"_"+f.id]=S[f.mod+"_"+f.id];});return o;}
+function resultsObj(){
+  var c=CUR;
+  return{lab:"LAB 14 — Power Systems & Electrical Machines Lab",
+    developer:"Developer Mortada / المطور مرتضى",exported_at:new Date().toISOString(),
+    inputs:inputsObj(),
+    load:Object.assign({valid:true},c.load),
+    transformer:Object.assign({valid:true},c.xfmr),
+    motor:Object.assign({valid:true},c.motor),
+    line:c.line.valid?Object.assign({valid:true},c.line)
+      :{valid:false,note:"Voltage collapse: no real receiving-end solution",Rt:c.line.Rt,Xt:c.line.Xt},
+    fault:Object.assign({valid:true},c.fault),
+    validity:validityMap(),units:EXPORT_UNITS,model_limits:MODEL_LIMITS};
+}
+function exportCurrentCSV(){
+  flushUpdate();var c=CUR,rows=[];
+  function add(metric,value,unit,valid){rows.push([metric,(value===null||value===undefined||!isFinite(value))?"":value,unit,valid?"true":"false"]);}
+  add("load_S_kVA",c.load.S,"kVA",true);add("load_Q_kvar",c.load.Q,"kvar",true);
+  add("load_I_line_A",c.load.I,"A",true);add("load_Qc_kvar",c.load.Qc,"kvar",true);
+  add("load_C_per_phase_uF",c.load.CmicroF,"uF",true);add("load_I_after_A",c.load.I2,"A",true);
+  add("load_I2R_loss_ratio",c.load.lossRatio,"ratio",true);
+  add("transformer_VR_percent",c.xfmr.VR,"%",true);add("transformer_eta",c.xfmr.eta,"ratio",c.xfmr.eta!==null);
+  add("transformer_x_max_eff",c.xfmr.xMaxEff,"pu",c.xfmr.xMaxEff!==null);
+  add("transformer_Isc_secondary_A_approx",c.xfmr.Isc,"A",c.xfmr.Isc!==null);
+  add("motor_ns_rpm",c.motor.ns,"rpm",true);add("motor_nr_rpm",c.motor.nr,"rpm",true);
+  add("motor_Te_Nm",c.motor.Te,"Nm",true);add("motor_Tmax_Nm",c.motor.Tmax,"Nm",true);
+  add("motor_eta",c.motor.eta,"ratio",c.motor.eta!==null);
+  add("line_Vr_pu",c.line.valid?c.line.pu:null,"pu",c.line.valid);
+  add("line_losses_MW",c.line.valid?c.line.losses:null,"MW",c.line.valid);
+  add("line_delta_deg",c.line.valid?c.line.delta:null,"deg",c.line.valid);
+  add("fault_Isc_kA",c.fault.IscKA,"kA",true);add("fault_breaker_margin_kA",c.fault.margin,"kA",true);
+  MODEL_LIMITS.forEach(function(m,i){rows.push(["note_model_limit_"+(i+1),m,"","true"]);});
+  download("lab-power-systems-results.csv",toCSV(["metric","value","unit","valid"],rows),"text/csv;charset=utf-8");
+  addLog("صُدّرت النتائج الحالية CSV.","Current results exported as CSV.");
+}
+function exportCurrentJSON(){flushUpdate();
+  download("lab-power-systems-results.json",JSON.stringify(cleanJSON(resultsObj()),null,2),"application/json");
+  addLog("صُدّرت النتائج الحالية JSON.","Current results exported as JSON.");
+}
+var IMP=null;
+var REASONS={columns:["عدد أعمدة غير صحيح (يلزم name,P_kW,pf,V_LL)","Wrong column count (need name,P_kW,pf,V_LL)"],
+  P:["P_kW يجب أن تكون أكبر من صفر","P_kW must be greater than zero"],
+  pf:["pf يجب أن تكون بين 0.5 و1","pf must be between 0.5 and 1"],
+  V:["V_LL يجب أن تكون أكبر من صفر","V_LL must be greater than zero"],
+  extra:["أعمدة زائدة عن المتوقع — رُفض الصف","Extra columns beyond the expected count — row rejected"],
+  overflow:["النتيجة غير منتهية (فيض عددي في S/Q/I/Qc) — رُفض الصف","Non-finite result (numeric overflow in S/Q/I/Qc) — row rejected"]};
+function renderImport(){
+  var sum=$("csvSummary"),tbl=$("csvTable"),rej=$("csvRejects");
+  sum.innerHTML="";tbl.innerHTML="";rej.innerHTML="";
+  if(!IMP)return;
+  var p=document.createElement("p");
+  var maxI=IMP.rows.length?IMP.rows[0].I_A:0;
+  var totQc=IMP.rows.reduce(function(a,r){return a+r.Qc_kvar_to_0_95;},0);
+  p.textContent=L("صفوف مقبولة: ","Accepted rows: ")+IMP.rows.length+
+    L(" · مرفوضة: "," · Rejected: ")+IMP.rejected.length+
+    L(" · أعلى تيار: "," · Highest current: ")+fmt(maxI,1)+" A"+
+    L(" · مجموع مكثف هدف 0.95: "," · Total 0.95-target capacitor: ")+fmt(totQc,1)+" kvar"+
+    (IMP.truncated?L(" · تنبيه: اقتُطع الإدخال عند 500 صف من أصل "," · Note: input truncated at 500 rows of ")+IMP.total:"");
+  sum.appendChild(p);
+  if(IMP.rows.length){
+    var t=document.createElement("table"),thead=document.createElement("thead"),tr=document.createElement("tr");
+    ["name","P_kW","pf","V_LL","S_kVA","Q_kvar","I_A","Qc_kvar (0.95)"].forEach(function(h){
+      var th=document.createElement("th");th.scope="col";th.textContent=h;tr.appendChild(th);});
+    thead.appendChild(tr);t.appendChild(thead);
+    var tb=document.createElement("tbody");
+    IMP.rows.forEach(function(r){var row=document.createElement("tr");
+      [r.name,fmt(r.P_kW,2),fmt(r.pf,3),fmt(r.V_LL,0),fmt(r.S_kVA,2),fmt(r.Q_kvar,2),fmt(r.I_A,2),fmt(r.Qc_kvar_to_0_95,2)]
+      .forEach(function(v,j){var td=document.createElement("td");if(j>0)td.className="v";td.textContent=v;row.appendChild(td);});
+      tb.appendChild(row);});
+    t.appendChild(tb);tbl.appendChild(t);
+  }
+  IMP.rejected.slice(0,30).forEach(function(r){
+    var d=document.createElement("div");d.className="warn";
+    d.textContent=L("سطر ","Line ")+r.line+": "+L(REASONS[r.reason][0],REASONS[r.reason][1]);
+    rej.appendChild(d);});
+  if(IMP.rejected.length>30){
+    var more=document.createElement("div");more.className="warn";
+    more.textContent=L("و"+(IMP.rejected.length-30)+" أسباب رفض أخرى (تُعرض أول 30 فقط).",
+      "and "+(IMP.rejected.length-30)+" more rejection reasons (only the first 30 are shown).");
+    rej.appendChild(more);}
+}
+function runImport(sourceLabel){
+  IMP=analyseOperatingPoints($("csvText").value);
+  renderImport();
+  addLog("استيراد CSV ("+sourceLabel+"): "+IMP.rows.length+" مقبول، "+IMP.rejected.length+" مرفوض"+
+    (IMP.truncated?"، اقتُطع عند 500 صف":"")+".",
+    "CSV import ("+sourceLabel+"): "+IMP.rows.length+" accepted, "+IMP.rejected.length+" rejected"+
+    (IMP.truncated?", truncated at 500 rows":"")+".");
+}
+function exportImportCSV(){
+  if(!IMP||!IMP.rows.length){addLog("لا نتائج استيراد للتصدير بعد.","No import results to export yet.");return;}
+  var rows=IMP.rows.map(function(r){return[r.name,r.P_kW,r.pf,r.V_LL,r.S_kVA,r.Q_kvar,r.I_A,r.Qc_kvar_to_0_95,String(r.valid!==false)];});
+  MODEL_LIMITS.forEach(function(m,i){rows.push(["# note_model_limit_"+(i+1),m,"","","","","","","true"]);});
+  download("lab-power-systems-import.csv",
+    toCSV(["name","P_kW","pf","V_LL","S_kVA","Q_kvar","I_A","Qc_kvar_to_0_95","valid"],rows),"text/csv;charset=utf-8");
+  addLog("صُدّرت نتائج الاستيراد CSV.","Import results exported as CSV.");
+}
+function exportImportJSON(){
+  if(!IMP||!IMP.rows.length){addLog("لا نتائج استيراد للتصدير بعد.","No import results to export yet.");return;}
+  download("lab-power-systems-import.json",JSON.stringify(cleanJSON(
+    {lab:"LAB 14 import results",rows:IMP.rows,rejected:IMP.rejected,truncated:IMP.truncated,
+     validity:{rows:IMP.rows.map(function(r){return r.valid!==false;})},
+     units:EXPORT_UNITS,model_limits:MODEL_LIMITS}),null,2),"application/json");
+  addLog("صُدّرت نتائج الاستيراد JSON.","Import results exported as JSON.");
+}
+
+/* ===== Language / update / init ===== */
+var langInitDone=false;
+function sabGreeting(){
+  return L("أهلاً! أنا صابونة AI. اسألني عن تيار الخط ومكثف التصحيح والمحوّل والمحرك وخط النقل وتيار القصر — أجيب من بيانات المختبر الحية، وأي سؤال عام آخر أيضاً.",
+           "Hello! I am Sabouna AI. Ask me about line current, correction capacitor, transformer, motor, transmission line and fault current — I answer from live lab data, and general questions too.");}
+function setLang(next,force){
+  if(langInitDone&&!force&&next===lang)return; /* same language: no rebuild, no log */
+  lang=next;langInitDone=true;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=(lang==="ar")?"rtl":"ltr";
+  document.title=L("LAB 14 — مختبر أنظمة القدرة والآلات الكهربائية","LAB 14 — Power Systems & Electrical Machines Lab");
+  document.querySelectorAll("[data-ar]").forEach(function(el){el.textContent=el.getAttribute("data-"+lang);});
+  document.querySelectorAll("[data-ar-ph]").forEach(function(el){el.placeholder=el.getAttribute("data-"+lang+"-ph");});
+  $("langAr").setAttribute("aria-pressed",lang==="ar"?"true":"false");
+  $("langEn").setAttribute("aria-pressed",lang==="en"?"true":"false");
+  try{var u=new URL(location.href);u.searchParams.set("lang",lang);
+    history.replaceState(null,"",u.toString());}catch(e){}
+  /* Translated aria-labels */
+  $("topNav").setAttribute("aria-label",L("أقسام المختبر","Lab sections"));
+  $("langBar").setAttribute("aria-label",L("اللغة","Language"));
+  $("cvPhasor").setAttribute("aria-label",L("مخطط طوري لجهود وتيارات ثلاثية الطور","Three-phase voltage and current phasor diagram"));
+  $("cvEff").setAttribute("aria-label",L("منحنى كفاءة المحوّل مقابل كسر الحمل","Transformer efficiency versus load fraction curve"));
+  $("cvTorque").setAttribute("aria-label",L("منحنى عزم المحرك الحثي مقابل الانزلاق","Induction motor torque slip curve"));
+  $("cvLine").setAttribute("aria-label",L("أعمدة جهد الإرسال والاستقبال بالوحدة النسبية","Sending and receiving end voltage per unit bars"));
+  $("csvFile").setAttribute("aria-label",L("ملف CSV","CSV file"));
+  $("csvText").setAttribute("aria-label",L("بيانات CSV","CSV data"));
+  $("sabBtn").setAttribute("aria-label",L("صابونة AI","Sabouna AI"));
+  $("sabPanel").setAttribute("aria-label",L("صابونة AI","Sabouna AI"));
+  $("sabClose").setAttribute("aria-label",L("إغلاق","Close"));
+  $("sabInput").setAttribute("aria-label",L("اسأل صابونة","Ask Sabouna"));
+  /* Untouched synthetic sample follows the language (tag kept). */
+  if(typeof lastSampleText!=="undefined"&&lastSampleText&&$("csvText").value===lastSampleText){
+    lastSampleText=sampleText();$("csvText").value=lastSampleText;
+    IMP=analyseOperatingPoints(lastSampleText);}
+  buildControls();renderLog();renderImport();renderChips();
+  /* Old Sabouna messages must not stay in the previous language:
+     rebuild the visible conversation with a fresh greeting; history kept. */
+  if($("sabMsgs").children.length){$("sabMsgs").innerHTML="";sabSay(sabGreeting());}
+  update();flushUpdate();
+}
+var updatePending=false,updateRaf=0;
+function update(){ /* coalesce bursts into one animation frame */
+  if(updatePending)return;updatePending=true;
+  updateRaf=requestAnimationFrame(function(){updatePending=false;doUpdate();});}
+function flushUpdate(){
+  if(!updatePending&&CUR)return;
+  if(updateRaf)cancelAnimationFrame(updateRaf);
+  updatePending=false;doUpdate();}
+function doUpdate(){
+  CUR=computeAll();
+  renderKPIs(CUR);renderResults(CUR);renderWarnings(collectWarnings(CUR));drawAll();
+}
+$("langAr").addEventListener("click",function(){if(lang==="ar")return;setLang("ar");addLog("بُدّلت اللغة إلى العربية.","Language switched to Arabic.");});
+$("langEn").addEventListener("click",function(){if(lang==="en")return;setLang("en");addLog("بُدّلت اللغة إلى الإنجليزية.","Language switched to English.");});
+$("expCsv").addEventListener("click",exportCurrentCSV);
+$("expJson").addEventListener("click",exportCurrentJSON);
+$("csvRun").addEventListener("click",function(){runImport(L("نص ملصوق","pasted text"));});
+var lastSampleText=null;
+function sampleText(){
+  return "name,P_kW,pf,V_LL\n"+(lang==="ar"
+    ?"اصطناعي: ورشة أ (Synthetic),100,0.8,400\n"+
+     "اصطناعي: قاعة مضخات (Synthetic),75,0.85,400\n"+
+     "\"اصطناعي: اسم مقتبس، بفاصلة (Synthetic)\",50,0.9,415\n"+
+     "اصطناعي: مكتب (Synthetic),30,0.95,400\n"+
+     "اصطناعي: ركن لحام (Synthetic),120,0.7,380\n"
+    :"Synthetic workshop A,100,0.8,400\n"+
+     "Synthetic pump hall,75,0.85,400\n"+
+     "\"Synthetic, quoted name\",50,0.9,415\n"+
+     "Synthetic office,30,0.95,400\n"+
+     "Synthetic welder bay,120,0.7,380\n");}
+$("csvSample").addEventListener("click",function(){
+  lastSampleText=sampleText();$("csvText").value=lastSampleText;
+  runImport(L("عيّنة اصطناعية موسومة","labelled synthetic sample"));
+});
+$("csvFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){$("csvText").value=String(reader.result||"");runImport(f.name);};
+  reader.readAsText(f);
+});
+$("csvExpCsv").addEventListener("click",exportImportCSV);
+$("csvExpJson").addEventListener("click",exportImportJSON);
+var resizeTimer=null;
+window.addEventListener("resize",function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(drawAll,150);});
+var reducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(es){phasorVisible=es[0].isIntersecting;},
+    {threshold:0.05}).observe($("cvPhasor"));}
+if(!reducedMotion){
+  var lastT=0;
+  (function loop(ts){
+    if(!document.hidden&&phasorVisible&&ts-lastT>50){lastT=ts;phasorAngle+=0.045;drawPhasor();}
+    requestAnimationFrame(loop);
+  })(0);
+}
+
+/* ===== Sabouna AI ===== */
+var sabHistory=[];
+function sabSay(text,cls){
+  var d=document.createElement("div");d.className="msg "+(cls||"bot");d.textContent=text;
+  $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+function localAnswer(qRaw){
+  flushUpdate();
+  var q=qRaw.toLowerCase().replace(/\s+/g," ").trim(),c=CUR;
+  /* Word-boundary matching: a phrase must not be glued to other letters,
+     so "Who are your favourite authors?" and "من انتخب رئيساً؟" are not
+     hijacked as identity questions. Bare "your developer" is deliberately
+     absent ("your developer tools…" is not an identity question). */
+  function has(phrases){return phrases.some(function(ph){
+    var esc=ph.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    return new RegExp("(?<![\\p{L}\\p{N}_])"+esc+"(?![\\p{L}\\p{N}_])","u").test(q);});}
+  if(has(["من صنعك","من طورك","من صانعك","من مطوّرك","من مطورك","منو مطوّرك","who made you","who developed you","who created you","who is your maker","who is your developer","who is your creator"]))
+    return L("أنا صابونة AI، صانعي ومطوّري هو المطور مرتضى.","I am Sabouna AI, and my maker and developer is Developer Mortada (المطور مرتضى).");
+  if(has(["ما اسمك","اسمك شنو","شنو اسمك","من انت","من أنت","منو انت","منو أنت","what is your name","who are you"]))
+    return L("اسمي صابونة AI، مساعدة هذا المختبر. اسألني عن تيار الخط أو مكثف التصحيح أو المحوّل أو المحرك أو خط النقل أو تيار القصر.",
+             "My name is Sabouna AI, this lab's assistant. Ask me about line current, the correction capacitor, transformer, motor, transmission line or fault current.");
+  if(has(["تيار الخط","التيار الحالي","line current","current now","كم التيار"]))
+    return L("تيار الخط الحالي "+fmt(c.load.I,1)+" A، وبعد تصحيح معامل القدرة يصبح "+fmt(c.load.I2,1)+
+      " A (نسبة خسائر I²R = "+fmt(c.load.lossRatio,3)+").",
+      "Current line current is "+fmt(c.load.I,1)+" A; after power-factor correction it becomes "+fmt(c.load.I2,1)+
+      " A (I²R loss ratio = "+fmt(c.load.lossRatio,3)+").");
+  if(has(["معامل القدرة","مكثف التصحيح","بنك المكثفات","power factor","capacitor bank","correction capacitor","سعة المكثف"])){
+    var qcWhy=c.load.qcWarn==="lead"
+      ?L(" Qc=0 لأن الحمل متقدم أصلاً وإضافة سعة تزيد التقدّم."," Qc=0 because the load is already leading and adding capacitance worsens it.")
+      :(c.load.qcWarn==="target"
+        ?L(" Qc=0 لأن الهدف لا يتجاوز معامل القدرة الحالي فلا حاجة لمكثفات."," Qc=0 because the target does not exceed the current power factor, so no capacitors are needed."):"");
+    return L("معامل القدرة الحالي "+fmt(num("load","pf"),2)+" والهدف "+fmt(num("load","pfT"),2)+
+      ": مكثف التصحيح Qc = "+fmt(c.load.Qc,1)+" kvar، سعة كل طور "+fmt(c.load.CmicroF,1)+
+      " µF بتوصيل "+str("load","conn")+"، ومعامل القدرة بعد التصحيح "+fmt(c.load.pf2,3)+".",
+      "Power factor is "+fmt(num("load","pf"),2)+" with target "+fmt(num("load","pfT"),2)+
+      ": correction capacitor Qc = "+fmt(c.load.Qc,1)+" kvar, "+fmt(c.load.CmicroF,1)+
+      " µF per phase in "+str("load","conn")+" connection, corrected pf = "+fmt(c.load.pf2,3)+".")+qcWhy;}
+  if(has(["تنظيم الجهد","voltage regulation","كفاءة المحول","كفاءة المحوّل","transformer efficiency","المحول الحالي","المحوّل الحالي"]))
+    return L("المحوّل: تنظيم الجهد "+fmt(c.xfmr.VR,2)+"٪، الكفاءة "+(c.xfmr.eta===null?"غير معرّفة (0/0)":fmt(c.xfmr.eta*100,2))+
+      "٪ عند كسر حمل "+fmt(num("xfmr","x"),2)+"، وحمل أقصى كفاءة "+
+      (c.xfmr.xMaxEff===null?"غير منتهٍ (Pcu=0)":fmt(c.xfmr.xMaxEff,3)+" pu")+".",
+      "Transformer: voltage regulation "+fmt(c.xfmr.VR,2)+"%, efficiency "+(c.xfmr.eta===null?"undefined (0/0)":fmt(c.xfmr.eta*100,2))+
+      "% at load fraction "+fmt(num("xfmr","x"),2)+", maximum-efficiency load "+
+      (c.xfmr.xMaxEff===null?"not finite (Pcu=0)":fmt(c.xfmr.xMaxEff,3)+" pu")+".");
+  if(has(["عزم المحرك","انزلاق المحرك","سرعة المحرك","كفاءة المحرك","induction motor","motor torque","motor slip","motor speed","motor efficiency","نموذج كلوس","kloss model"]))
+    return L("المحرك (كلوس، تقريب): السرعة "+fmt(c.motor.nr,0)+" rpm من تزامن "+fmt(c.motor.ns,0)+
+      " rpm، العزم "+fmt(c.motor.Te,0)+" N·m وعزم الانهيار "+fmt(c.motor.Tmax,0)+" N·m، الوضع: "+modeText(c.motor.mode)+
+      (c.motor.eta===null?".":"، الكفاءة "+fmt(c.motor.eta*100,1)+"٪."),
+      "Motor (Kloss approximation): speed "+fmt(c.motor.nr,0)+" rpm of "+fmt(c.motor.ns,0)+
+      " rpm synchronous, torque "+fmt(c.motor.Te,0)+" N·m, breakdown "+fmt(c.motor.Tmax,0)+" N·m, mode: "+modeText(c.motor.mode)+
+      (c.motor.eta===null?".":", efficiency "+fmt(c.motor.eta*100,1)+"%."));
+  if(has(["خط النقل","هبوط الجهد","جهد الاستقبال","transmission line","voltage drop","receiving voltage","خسائر الخط"]))
+    return c.line.valid
+      ?L("خط النقل: جهد الاستقبال "+fmt(c.line.VrLL,2)+" kV ("+fmt(c.line.pu,3)+" pu)، التيار "+fmt(c.line.I,0)+
+        " A، الخسائر "+fmt(c.line.losses,3)+" MW، زاوية القدرة δ = "+fmt(c.line.delta,2)+"°. (نموذج R–X سلسلة بلا سعة خط.)",
+        "Transmission line: receiving voltage "+fmt(c.line.VrLL,2)+" kV ("+fmt(c.line.pu,3)+" pu), current "+fmt(c.line.I,0)+
+        " A, losses "+fmt(c.line.losses,3)+" MW, power angle δ = "+fmt(c.line.delta,2)+"°. (Series R–X model with no line capacitance.)")
+      :L("خط النقل في انهيار جهد عند هذه المدخلات: لا حل حقيقي لجهد الاستقبال. خفّض الحمل أو المعاوقة.",
+         "The line is in voltage collapse at these inputs: no real receiving-end solution. Reduce load or impedance.");
+  if(has(["تيار القصر","short circuit","short-circuit","هامش القاطع","breaker margin","قدرة القصر"]))
+    return L("تيار القصر عند القضبان "+fmt(c.fault.IscKA,2)+" kA وقدرة القصر "+fmt(c.fault.SscBus,1)+
+      " MVA؛ هامش القاطع "+fmt(c.fault.margin,2)+" kA — القاطع "+
+      (c.fault.marginal?"حدّي بهامش صفر، غير كافٍ عملياً.":(c.fault.ok?"كافٍ.":"غير كافٍ!"))+
+      " (تقريب جمع مقادير يقلّل Isc عن الحل الطوري — ليس دراسة حماية معتمدة.)",
+      "Busbar fault current "+fmt(c.fault.IscKA,2)+" kA, fault level "+fmt(c.fault.SscBus,1)+
+      " MVA; breaker margin "+fmt(c.fault.margin,2)+" kA — breaker "+
+      (c.fault.marginal?"marginal with zero margin, practically inadequate.":(c.fault.ok?"adequate.":"inadequate!"))+
+      " (Magnitude-sum approximation underestimates Isc versus the phasor solution — not a certified protection study.)");
+  if(has(["استيراد csv","import csv","تصدير النتائج","export results","نقاط التشغيل","operating points"]))
+    return L("الاستيراد: الصق CSV بأعمدة name,P_kW,pf,V_LL في قسم الاستيراد ثم «تحليل CSV» — تُحسب التيارات ومكثف هدف 0.95 وتُرتَّب تنازلياً. التصدير من أزرار CSV/JSON في لوحة التحكم وقسم الاستيراد.",
+             "Import: paste CSV with columns name,P_kW,pf,V_LL in the import section and press Analyse CSV — currents and 0.95-target capacitors are computed and sorted descending. Export via the CSV/JSON buttons on the dashboard and import section.");
+  if(has(["حدود النموذج","model limits","المراجع العلمية","scientific references","تقريب كلوس"]))
+    return L("الحدود موثقة في قسم «المعادلات والمراجع وحدود النموذج»: حمل متوازن جيبي، كلوس تقريب للمحرك، خط R–X بلا سعة، وقصر بجمع مقادير. المراجع: Grainger & Stevenson وChapman وFitzgerald/Kingsley/Umans.",
+             "Limits are documented in Equations, References & Model Limits: balanced sinusoidal load, Kloss motor approximation, R–X line without capacitance, magnitude-sum fault. References: Grainger & Stevenson, Chapman, Fitzgerald/Kingsley/Umans.");
+  if(has(["لوحة التحكم","المؤشرات الحالية","dashboard indicators","current indicators","ملخص المختبر","lab summary"]))
+    return L("ملخص حي: تيار خط "+fmt(c.load.I,1)+" A، Qc = "+fmt(c.load.Qc,1)+" kvar، كفاءة محوّل "+
+      (c.xfmr.eta===null?"—":fmt(c.xfmr.eta*100,1))+"٪، سرعة محرك "+fmt(c.motor.nr,0)+" rpm، جهد استقبال "+
+      (c.line.valid?fmt(c.line.pu,3)+" pu":"انهيار جهد")+"، تيار قصر "+fmt(c.fault.IscKA,2)+" kA.",
+      "Live summary: line current "+fmt(c.load.I,1)+" A, Qc = "+fmt(c.load.Qc,1)+" kvar, transformer efficiency "+
+      (c.xfmr.eta===null?"—":fmt(c.xfmr.eta*100,1))+"%, motor speed "+fmt(c.motor.nr,0)+" rpm, receiving voltage "+
+      (c.line.valid?fmt(c.line.pu,3)+" pu":"voltage collapse")+", fault current "+fmt(c.fault.IscKA,2)+" kA.");
+  return null;
+}
+function renderChips(){
+  var chips=[L("كم تيار الخط الحالي؟","What is the current line current?"),
+    L("ما مكثف التصحيح لمعامل القدرة؟","What is the power-factor correction capacitor?"),
+    L("ما تنظيم الجهد وكفاءة المحوّل؟","Transformer voltage regulation and efficiency?"),
+    L("ما عزم المحرك وسرعته؟","Motor torque and speed?"),
+    L("ما هبوط الجهد في خط النقل؟","Transmission line voltage drop?"),
+    L("ما تيار القصر وهامش القاطع؟","Short-circuit current and breaker margin?")];
+  var box=$("sabChips");box.innerHTML="";
+  chips.forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;
+    b.addEventListener("click",function(){$("sabInput").value=t;$("sabForm").requestSubmit();});
+    box.appendChild(b);});
+}
+function sabSetOpen(open){
+  $("sabPanel").classList.toggle("open",open);
+  $("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open&&!$("sabMsgs").children.length)sabSay(sabGreeting());
+  if(open)$("sabInput").focus();else $("sabBtn").focus();}
+$("sabBtn").addEventListener("click",function(){
+  sabSetOpen(!$("sabPanel").classList.contains("open"));});
+$("sabClose").addEventListener("click",function(){sabSetOpen(false);});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))sabSetOpen(false);});
+/* Eyes follow pointer / touch */
+var eyeRaf=0,eyeX=0,eyeY=0;
+function moveEyes(x,y){
+  eyeX=x;eyeY=y;
+  if(eyeRaf)return;
+  eyeRaf=requestAnimationFrame(function(){eyeRaf=0;
+    var btn=$("sabBtn"),r=btn.getBoundingClientRect();
+    var dx=eyeX-(r.left+r.width/2),dy=eyeY-(r.top+r.height/2);
+    var m=Math.max(1,Math.hypot(dx,dy)),px=dx/m*3.4,py=dy/m*3.4;
+    btn.querySelectorAll(".pupil").forEach(function(p){
+      p.style.transform="translate("+px.toFixed(1)+"px,"+py.toFixed(1)+"px)";});});
+}
+window.addEventListener("pointermove",function(e){moveEyes(e.clientX,e.clientY);},{passive:true});
+window.addEventListener("touchmove",function(e){
+  if(e.touches&&e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+$("sabForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var q=$("sabInput").value.trim();if(!q)return;
+  $("sabInput").value="";sabSay(q,"me");
+  var local=localAnswer(q);
+  if(local){sabSay(local);
+    sabHistory.push({role:"user",content:q},{role:"assistant",content:local});
+    while(sabHistory.length>20)sabHistory.shift();return;}
+  var wait=sabSay(L("صابونة تفكّر…","Sabouna is thinking…"),"bot think");
+  $("sabSend").disabled=true;
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},30000):null;
+  fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    signal:ctrl?ctrl.signal:undefined,
+    body:JSON.stringify({message:q,project:"lab-power-systems",lang:lang,history:sabHistory.slice(-20)})})
+  .then(function(res){return res.json().catch(function(){return{};}).then(function(data){return{res:res,data:data};});})
+  .then(function(o){
+    if(timer)clearTimeout(timer);wait.remove();$("sabSend").disabled=false;
+    if(o.res.ok&&o.data.reply){sabSay(o.data.reply);
+      sabHistory.push({role:"user",content:q},{role:"assistant",content:o.data.reply});
+      while(sabHistory.length>20)sabHistory.shift();}
+    else sabSay(L("عذراً، المساعد العام غير متاح الآن. اسألني عن تيار الخط أو المحوّل أو المحرك أو خط النقل أو تيار القصر وسأجيب محلياً من بيانات المختبر.",
+                  "Sorry, the general assistant is unavailable now. Ask me about line current, transformer, motor, transmission line or fault current and I will answer locally from lab data."));
+  })
+  .catch(function(){
+    if(timer)clearTimeout(timer);wait.remove();$("sabSend").disabled=false;
+    sabSay(L("عذراً، تعذّر الاتصال بالمساعد العام الآن. أسئلة المختبر أجيب عنها محلياً فوراً.",
+             "Sorry, could not reach the general assistant now. Lab questions I answer locally at once."));
+  });
+});
+
+/* init (single pass; setLang builds controls/log/chips and flushes update) */
+setLang(lang,true);
+addLog("فُتح مختبر LAB 14 وحُسبت المؤشرات الاثنا عشر من المدخلات الافتراضية.",
+       "LAB 14 opened; the twelve indicators were computed from default inputs.");
+})();
+</script>
+
+<script>
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — مشهد بطل حي + جسيمات أمامية ===== */
+(function(){
+"use strict";
+var THEME="circuit";
+function capText(){return document.documentElement.lang==="ar"
+  ?"دائرة حية · حركة لحظية":"LIVE CIRCUIT · REAL-TIME MOTION";}
+var CAP=capText();
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COL=["#34ffb2","#38e1ff","#8a7dff","#ff5ea8","#ffd166"];
+function mkScene(){
+  var host=document.querySelector("header.hero, .hero, header, nav")||document.querySelector(".wrap,main,.container")||document.body;
+  var d=document.createElement("div");d.className="mz-scene";d.setAttribute("aria-hidden","true");
+  d.innerHTML='<canvas></canvas><div class="mz-cap">'+CAP+'</div>';
+  if(host===document.body||host.classList.contains("wrap")||host.tagName==="MAIN"){host.insertBefore(d,host.firstChild);}
+  else if(host.parentNode){host.parentNode.insertBefore(d,host.nextSibling);}
+  return d.querySelector("canvas");
+}
+var cv=mkScene(),ctx=cv.getContext("2d"),W=0,H=0,t=0,raf=0,running=true,onScreen=true;
+if(window.MutationObserver)new MutationObserver(function(){
+  var cap=cv.parentNode&&cv.parentNode.querySelector(".mz-cap");
+  if(cap)cap.textContent=capText();
+}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+var pc=document.createElement("canvas");pc.className="mz-particles";pc.setAttribute("aria-hidden","true");
+document.body.appendChild(pc);var px=pc.getContext("2d"),parts=[];
+function resize(){
+  var r=(cv.parentNode||cv).getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(r.width,50);H=Math.max(r.height,50);
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  pc.width=innerWidth;pc.height=innerHeight;
+  var n=Math.min(46,Math.max(20,Math.round(innerWidth/28)));parts=[];
+  for(var i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:1+Math.random()*2.2,s:.25+Math.random()*.7,c:COL[i%COL.length],p:Math.random()*6.28});
+}
+function glow(x,y,r,c){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function orbitScene(cx,cy,R){
+  glow(cx,cy,R*1.15,"rgba(56,225,255,.30)");
+  var g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);
+  g.addColorStop(0,"#7df3ff");g.addColorStop(.55,"#1d7fd6");g.addColorStop(1,"#062a5e");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+  ctx.strokeStyle="rgba(190,245,255,.55)";ctx.lineWidth=1;
+  for(var i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(t*.5+i*.63))+.01,R,0,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy+i*R*.36,R*Math.cos(i*.36),R*.16,0,0,6.283);ctx.stroke();}
+  for(var k=0;k<4;k++){var rx=R*(1.45+k*.34),ry=rx*.42,tilt=-.42+k*.2;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.75;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<3;s++){var a=t*(.55-k*.08)+s*2.09+k,sx=Math.cos(a)*rx,sy=Math.sin(a)*ry;
+      ctx.strokeStyle=COL[k];ctx.setLineDash([4,7]);ctx.lineDashOffset=-t*36;ctx.globalAlpha=.65;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      glow(sx,sy,17,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy,3.4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  var pr=(t*46)%(R*1.9);ctx.strokeStyle="rgba(52,255,178,"+(0.75*(1-pr/(R*1.9)))+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,R+pr,0,6.283);ctx.stroke();
+}
+function networkScene(cx,cy,R){
+  var N=11,nodes=[];
+  for(var i=0;i<N;i++){var a=t*.22+i*(6.283/N),rr=R*(1.25+((i*37)%10)/16);
+    nodes.push({x:cx+Math.cos(a)*rr*1.55,y:cy+Math.sin(a)*rr*.72,c:COL[i%COL.length]});}
+  glow(cx,cy,R*1.5,"rgba(138,125,255,.34)");
+  nodes.forEach(function(n,i){
+    ctx.strokeStyle="rgba(56,225,255,.4)";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(n.x,n.y);ctx.stroke();
+    var m=nodes[(i+1)%N];ctx.strokeStyle="rgba(138,125,255,.30)";
+    ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();
+    var p=((t*.35)+(i*.17))%1;glow(cx+(n.x-cx)*p,cy+(n.y-cy)*p,13,n.c);
+    glow(n.x,n.y,24,n.c);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(n.x,n.y,4,0,6.283);ctx.fill();});
+  glow(cx,cy,44,"rgba(52,255,178,.8)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(cx,cy,11+Math.sin(t*3)*2,0,6.283);ctx.fill();
+}
+function waveScene(cx,cy,R){
+  for(var k=0;k<5;k++){ctx.strokeStyle=COL[k];ctx.lineWidth=2.6-k*.3;ctx.globalAlpha=.95-k*.13;
+    ctx.shadowColor=COL[k];ctx.shadowBlur=13;ctx.beginPath();
+    for(var x=0;x<=W;x+=5){var y=cy+Math.sin(x*.016+t*(1.6+k*.35)+k*1.25)*(26+k*13)*Math.sin(x/W*Math.PI);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+  for(var i=0;i<26;i++){var bx=(i/25)*W,bh=Math.abs(Math.sin(t*2.4+i*1.7))*(34+((i*53)%46));
+    ctx.fillStyle=COL[i%COL.length];ctx.globalAlpha=.5;
+    ctx.fillRect(bx-3,H-34-bh,6,bh);ctx.globalAlpha=1;}
+}
+function atomScene(cx,cy,R){
+  glow(cx,cy,R*1.4,"rgba(255,94,168,.30)");
+  for(var k=0;k<4;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(k*Math.PI/4+t*.14);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.8;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(0,0,R*1.9,R*.68,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<2;s++){var a=t*(1.1+k*.22)+s*Math.PI,ex=Math.cos(a)*R*1.9,ey=Math.sin(a)*R*.68;
+      glow(ex,ey,19,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  glow(cx,cy,52,"rgba(255,209,102,.85)");ctx.fillStyle="#fff7e0";
+  ctx.beginPath();ctx.arc(cx,cy,16+Math.sin(t*3.4)*3,0,6.283);ctx.fill();
+}
+function circuitScene(cx,cy,R){
+  ctx.lineWidth=2;
+  for(var i=0;i<14;i++){var y=24+i*((H-48)/13),x0=(i%3)*70+16;
+    ctx.strokeStyle=COL[i%COL.length];ctx.globalAlpha=.55;ctx.beginPath();
+    ctx.moveTo(x0,y);ctx.lineTo(cx-R+((i*67)%90),y);ctx.lineTo(cx-R+((i*67)%90),cy+((i%5)-2)*26);
+    ctx.lineTo(cx,cy+((i%5)-2)*26);ctx.stroke();ctx.globalAlpha=1;
+    var p=((t*.5)+(i*.13))%1;glow(x0+(cx-x0)*p,y,12,COL[i%COL.length]);}
+  var s=R*1.05;ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle="rgba(8,24,48,.92)";ctx.strokeStyle="#38e1ff";ctx.lineWidth=2.4;
+  ctx.shadowColor="#38e1ff";ctx.shadowBlur=26;
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(-s/2,-s/2,s,s,16);
+  else{var rr=16,x0=-s/2,y0=-s/2; /* fallback for older browsers */
+    ctx.moveTo(x0+rr,y0);ctx.lineTo(x0+s-rr,y0);ctx.arcTo(x0+s,y0,x0+s,y0+rr,rr);
+    ctx.lineTo(x0+s,y0+s-rr);ctx.arcTo(x0+s,y0+s,x0+s-rr,y0+s,rr);
+    ctx.lineTo(x0+rr,y0+s);ctx.arcTo(x0,y0+s,x0,y0+s-rr,rr);
+    ctx.lineTo(x0,y0+rr);ctx.arcTo(x0,y0,x0+rr,y0,rr);ctx.closePath();}
+  ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(52,255,178,.85)";
+  for(var j=0;j<6;j++){var o=-s/2+12+j*(s-24)/5;
+    ctx.beginPath();ctx.moveTo(o,-s/2);ctx.lineTo(o,-s/2-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(o,s/2);ctx.lineTo(o,s/2+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s/2,o);ctx.lineTo(-s/2-20,o);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(s/2,o);ctx.lineTo(s/2+20,o);ctx.stroke();}
+  glow(0,0,s*.62,"rgba(52,255,178,.55)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(0,0,13+Math.sin(t*3.2)*3,0,6.283);ctx.fill();ctx.restore();
+}
+function codeScene(cx,cy,R){
+  ctx.font="700 17px monospace";ctx.textAlign="center";
+  var glyphs="01<>{}[]();=+-*/#@$%";
+  for(var i=0;i<Math.floor(W/34);i++){var x=20+i*34,sp=44+((i*71)%70),off=(t*sp+i*97)%(H+160);
+    for(var j=0;j<7;j++){var y=off-j*24;if(y<8||y>H-8)continue;
+      ctx.fillStyle=COL[(i+j)%COL.length];ctx.globalAlpha=1-j*.13;
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=j===0?14:0;
+      ctx.fillText(glyphs[(i*7+j+Math.floor(t*2))%glyphs.length],x,y);}}
+  ctx.shadowBlur=0;ctx.globalAlpha=1;glow(cx,cy,R*1.2,"rgba(52,255,178,.26)");
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2,cy=H/2-8,R=Math.min(W,H)*.27;
+  ({orbit:orbitScene,network:networkScene,wave:waveScene,atom:atomScene,
+    circuit:circuitScene,code:codeScene}[THEME]||networkScene)(cx,cy,R);
+  px.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(function(p){p.y-=p.s;p.x+=Math.sin(t*1.4+p.p)*.35;
+    if(p.y<-6){p.y=innerHeight+6;p.x=Math.random()*innerWidth;}
+    px.globalAlpha=.55+.45*Math.sin(t*2.6+p.p);px.fillStyle=p.c;
+    px.shadowColor=p.c;px.shadowBlur=9;
+    px.beginPath();px.arc(p.x,p.y,p.r,0,6.283);px.fill();});
+  px.globalAlpha=1;px.shadowBlur=0;
+}
+function loop(){if(!running)return;t+=.016;draw();raf=requestAnimationFrame(loop);}
+resize();addEventListener("resize",function(){resize();if(reduced)draw();});
+function setRunning(){
+  var should=!reduced&&!document.hidden&&onScreen;
+  if(should&&!running){running=true;loop();}
+  else if(!should&&running){running=false;cancelAnimationFrame(raf);}}
+if(window.IntersectionObserver&&cv.parentNode)
+  new IntersectionObserver(function(es){onScreen=es[0].isIntersecting;setRunning();},
+    {threshold:0.02}).observe(cv.parentNode);
+if(reduced){t=1.2;draw();}
+else{loop();
+  document.addEventListener("visibilitychange",setRunning);}
+})();
+</script>
+
+</body>
+</html>
